@@ -83,6 +83,12 @@ tr.sum td{border-bottom-color:#a8772c!important}
   .seg{gap:4px!important;margin:4px 0!important}.seg button{min-height:34px!important;padding:0 10px!important;font-size:13px!important}
 }
 
+/* ---- スマホ縦: 手牌を2段にして1枚を大きく（指で押しやすく・見分けやすく） ---- */
+@media(max-width:500px) and (orientation:portrait){
+  .hand{flex-wrap:wrap;row-gap:18px;--w:calc((100vw - 52px)/7.9)!important}
+  .hand .t{--w:calc((100vw - 52px)/7.9)!important}
+}
+
 /* ---- 正解・不正解のカットイン（piyo.js が出す） ---- */
 .pcut{position:fixed;inset:0;z-index:9999;pointer-events:none;display:grid;place-items:center;overflow:hidden}
 .pcut .band2{position:absolute;left:-10%;right:-10%;top:50%;height:150px;margin-top:-75px;transform:skewY(-6deg) scaleX(0);transform-origin:left;

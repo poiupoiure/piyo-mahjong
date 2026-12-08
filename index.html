@@ -85,7 +85,8 @@ body.in #home{display:none}
 /* 右：今日の時間割 */
 .board{position:absolute;right:44px;top:132px;width:724px}
 .bh{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:18px}
-.bh h2{margin:0;font-size:46px;letter-spacing:.18em;padding-left:.18em;line-height:1.2}
+.bh h2{margin:0;font-size:46px;letter-spacing:.18em;padding-left:.18em;line-height:1.2;white-space:nowrap}
+@media(max-width:640px){.bh{gap:8px}.bh h2{font-size:min(34px,8vw);letter-spacing:.1em}.bh .orn i{width:min(110px,8vw)}}
 .bh .orn{display:flex;align-items:center;gap:6px}
 .bh .orn i{display:block;height:2px;width:110px;background:linear-gradient(90deg,transparent,#e8c46a)}
 .bh .orn b{display:block;width:9px;height:9px;transform:rotate(45deg);background:#e8c46a;box-shadow:0 0 8px #ffd56a}
