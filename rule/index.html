@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麻雀のルール説明</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/icon-180.png"><meta name="theme-color" content="#1b0b08"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="フクロウ先生と生徒のピヨが掛け合いで麻雀のルールを教える、動画のように自動で進む説明ページ。牌の種類・アガリの形・ゲームの流れ・役・点数の全5話で、声の読み上げ・アニメーション・クイズつき。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+/* ルール説明 第2版: フクロウ先生と生徒のピヨの掛け合いで進む。声はブラウザの読み上げ（2人は声の高さを変える）。
+   場面(scene)ごとに絵(v)とセリフ(L)。セリフ1つごとに絵の部品(data-g)が出たり、動き(fx)が入る。途中にクイズ(quiz)で止まる */
+:root{color-scheme:light dark;--felt:light-dark(#0f5c40,#0b3a29);--felt2:light-dark(#0b4a33,#072a1d);--on:#f4f0e3;--muted:light-dark(#c4dccd,#9fbcab);--paper:light-dark(#f7f2e4,#121f19);--ink:light-dark(#1d2a23,#e9e4d6);--sub:light-dark(#5d6b62,#a9b5ad);--gold:#f2c14e;--red:#e0523a;--tile:#fbf8ef;--back:#1f7a4f;--owl:#b5793f;--piyo:#2f9a62}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif}
+button{font:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,12px)}
+h1{font:400 clamp(28px,4.5vw,42px)/1.1 "Zen Antique",serif;margin:0}
+.lead{margin:4px 0 16px;color:var(--sub);font-size:15px}
+ruby{ruby-align:center}
+ruby rt{font-size:.5em;font-weight:400;letter-spacing:0;white-space:nowrap}
+/* 画面 */
+.screen{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,var(--felt),var(--felt2));color:var(--on);box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;grid-template-rows:minmax(0,1fr) auto auto;aspect-ratio:16/10}
+@media(max-width:640px){.screen{aspect-ratio:auto}}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,16px);padding:14px 16px;min-height:250px;perspective:800px}
+.ttl{font:400 clamp(30px,6vw,60px)/1.2 "Zen Antique",serif;text-align:center}
+.sub{font-size:clamp(14px,2vw,18px);color:var(--muted);text-align:center}
+.big{font:400 clamp(40px,8vw,84px)/1 "Zen Antique",serif;color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
+.mid{font:400 clamp(26px,4.6vw,46px)/1.1 "Zen Antique",serif;color:var(--gold);text-align:center}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:clamp(3px,.6vw,6px)}
+.lab{font-size:clamp(14px,1.9vw,18px);color:var(--muted);text-align:center}
+.lab b{color:var(--on);font-size:1.15em}
+.t{display:inline-block;width:var(--w,clamp(26px,6vw,56px));aspect-ratio:40/54;border-radius:calc(var(--w,48px)*.13);background:var(--tile);box-shadow:0 4px 0 var(--back),0 6px 8px rgba(0,0,0,.35);position:relative;flex:none}
+.t svg{display:block;width:100%;height:100%}
+.t.xl{--w:clamp(60px,12vw,110px)}
+.sm .t{--w:clamp(17px,3.3vw,34px)}
+.grp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;border:2px dashed rgba(255,255,255,.35)}
+.grp.hl{border-color:var(--gold);background:rgba(242,193,78,.1)}
+.op{font:400 clamp(22px,3.4vw,34px) "Zen Antique",serif;color:var(--gold)}
+.tag{font:700 clamp(12px,1.6vw,15px) "Zen Maru Gothic",sans-serif;background:var(--gold);color:#2a1f00;border-radius:12px;padding:2px 12px}
+.tag.red{background:var(--red);color:#fff}
+.tag.grn{background:#2fae6b;color:#fff}
+.tag.wht{background:#fff;color:#333}
+/* 出てくる動き */
+[data-g]{opacity:0;transform:translateY(16px) scale(.92);transition:opacity .45s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+[data-g].on{opacity:1;transform:none}
+.t[data-g]{transform:rotateY(90deg) translateY(-30px);transition:opacity .3s,transform .55s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(var(--i,0)*80ms)}
+.t[data-g].on{transform:none}
+.hop{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{40%{transform:translateY(-22px) scale(1.12)}}
+.wig{animation:wig .6s 2;outline:3px solid var(--gold);outline-offset:3px}
+@keyframes wig{25%{transform:rotate(-8deg) scale(1.1)}75%{transform:rotate(8deg) scale(1.1)}}
+.glow{outline:3px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){[data-g],.t[data-g]{transition:opacity .2s;transform:none}.hop,.wig,.ch.talk .beak2,.ch.jump,.ch.shock{animation:none}}
+/* キャラクターとふきだし */
+.talk{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:8px;padding:0 10px 6px}
+.ch{width:clamp(64px,11vw,104px);transition:transform .3s,filter .3s;position:relative;transform-origin:50% 100%}
+.ch svg{display:block;width:100%;height:auto;overflow:visible}
+.ch.idle{filter:saturate(.6) brightness(.8);transform:scale(.9)}
+.ch .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 4.2s infinite}
+.ch.cp .lid{animation-delay:1.7s}
+@keyframes blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.ch .beak2{transform-box:fill-box;transform-origin:50% 0}
+.ch.talk .beak2{animation:chat .22s infinite alternate}
+@keyframes chat{to{transform:translateY(3px) scaleY(1.3)}}
+.ch.jump{animation:jump .5s 2}
+@keyframes jump{50%{transform:translateY(-18px)}}
+.ch.shock{animation:shock .4s 2}
+@keyframes shock{25%{transform:translateX(-5px) rotate(-4deg)}75%{transform:translateX(5px) rotate(4deg)}}
+.ch .emo{position:absolute;top:-8px;right:-4px;font:700 26px "Zen Maru Gothic",sans-serif;color:var(--gold);opacity:0;transition:opacity .2s}
+.ch.shock .emo,.ch.jump .emo{opacity:1}
+.bub{position:relative;background:#fffdf6;color:#1d2a23;border-radius:16px;padding:10px 16px;min-height:3.6em;font:500 clamp(15px,2.1vw,20px)/1.55 "Zen Maru Gothic",sans-serif;display:flex;flex-direction:column;justify-content:center;margin-bottom:clamp(14px,3vw,30px);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.bub .who{font-size:12px;font-weight:700;color:var(--owl)}
+.bub.wp .who{color:var(--piyo)}
+.bub::after{content:"";position:absolute;bottom:14px;left:-10px;border:8px solid transparent;border-right:12px solid #fffdf6;border-left:0}
+.bub.wp::after{left:auto;right:-10px;border-right:0;border-left:12px solid #fffdf6}
+.bub:empty{visibility:hidden}
+@media(max-width:640px){.talk{grid-template-columns:auto 1fr auto;padding:0 6px 6px;gap:4px}.ch{width:56px}.bub{padding:8px 12px;margin-bottom:10px}}
+/* クイズ */
+.quiz{display:flex;flex-direction:column;align-items:center;gap:12px}
+.quiz .q{font:700 clamp(18px,2.6vw,24px) "Zen Maru Gothic",sans-serif;background:var(--gold);color:#2a1f00;border-radius:20px;padding:2px 18px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.quiz .opts button{min-height:52px;min-width:120px;padding:0 18px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:var(--on);font:700 18px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.quiz .opts button:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.quiz .opts button.ok{background:#2fae6b;border-color:#2fae6b;color:#fff}
+.quiz .opts button.ng{background:var(--red);border-color:var(--red);color:#fff}
+.quiz .opts button:disabled{cursor:default}
+.maru{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:700 clamp(120px,25vw,220px)/1 "Zen Maru Gothic",sans-serif;color:rgba(224,82,58,.85);animation:maru .9s forwards}
+.maru.batsu{color:rgba(80,140,255,.85)}
+@keyframes maru{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{opacity:0}}
+/* 操作 */
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(0,0,0,.35);flex-wrap:wrap}
+.bar button{min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--on);cursor:pointer;font-size:15px}
+.bar button.play{background:var(--gold);color:#2a1f00;border:0;font-weight:700;min-width:110px}
+.bar button[aria-pressed=true]{background:var(--on);color:#0b3a29;border-color:var(--on);font-weight:700}
+.prog{flex:1;display:flex;gap:3px;align-items:center;min-width:140px}
+.prog button{flex:1;min-width:0;min-height:22px;padding:0;border:0;border-radius:0;background:none;display:flex;align-items:center}
+.prog button::before{content:"";display:block;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.25)}
+.prog button.q::before{background:rgba(242,193,78,.4)}
+.prog button.done::before{background:var(--muted)}
+.prog button.now::before{background:var(--gold)}
+.cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);z-index:3;text-align:center}
+.start .ttl{margin-bottom:6px}
+.start button{min-height:64px;padding:0 34px;border-radius:32px;border:0;background:var(--gold);color:#2a1f00;font-weight:700;font-size:20px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);margin-top:14px}
+.start p{margin:12px 0 0;color:var(--on);font-size:14px}
+.note{margin-top:14px;font-size:14px;color:var(--sub)}
+.chap{margin-top:22px}
+.chap h2{font-size:17px;margin:0 0 8px}
+.chap ol{margin:0;padding-left:1.4em;color:var(--sub)}
+.chap li.now{color:var(--ink);font-weight:700}
+.t.ura{background:var(--back)}.t.ura svg{display:none}
+.t.q{display:inline-grid;place-items:center;outline:2px dashed var(--gold);outline-offset:2px}.t.q b{color:var(--gold);font:700 clamp(18px,3vw,30px) "Zen Maru Gothic",sans-serif}
+.t.yoko{width:calc(var(--w,48px)*54/40);aspect-ratio:54/40}
+.t.yoko svg{position:absolute;left:50%;top:50%;width:74.075%;height:135%;transform:translate(-50%,-50%) rotate(-90deg)}
+.bou{width:clamp(110px,18vw,160px);height:12px;border-radius:6px;background:#fbfaf5;box-shadow:0 2px 0 rgba(0,0,0,.35);position:relative}
+.bou::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:#c3302a;transform:translate(-50%,-50%)}
+.seat{position:relative;width:clamp(170px,30vw,250px);aspect-ratio:1;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.25)}
+.sx{position:absolute;display:flex;align-items:center;font:400 clamp(22px,3.6vw,32px) "Zen Antique",serif}
+.sx::before{content:"";display:none}
+.s-top{top:6px;left:50%;transform:translateX(-50%)}.s-bot{bottom:6px;left:50%;transform:translateX(-50%)}
+.s-left{left:10px;top:50%;transform:translateY(-50%)}.s-right{right:10px;top:50%;transform:translateY(-50%)}
+.seat .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(40px,7vw,64px);color:var(--gold);line-height:1}
+.seat .ctr small{font-size:12px;color:var(--muted);margin-top:4px}
+table.lim{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(14px,2vw,18px);background:rgba(0,0,0,.2);border-radius:10px;overflow:hidden}
+.lim th,.lim td{padding:5px clamp(8px,2vw,18px);border-bottom:1px solid rgba(255,255,255,.15);text-align:center}
+.lim th{color:var(--muted);font-weight:400}
+.lim tr.ym td{color:var(--gold);font-weight:700}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.eps button{min-height:64px;text-align:left;padding:8px 14px;border-radius:12px;border:1.5px solid light-dark(#ddd3bb,#2a3f33);background:light-dark(#fffdf6,#18261e);color:var(--ink);cursor:pointer;font-size:15px;line-height:1.4}
+.eps button small{display:block;color:var(--sub);font-size:12px}
+.eps button[aria-current=true]{border-color:#2fae6b;box-shadow:inset 0 0 0 1.5px #2fae6b;font-weight:700}
+.start .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.start button.ghost{background:transparent;color:var(--on);border:1.5px solid rgba(255,255,255,.6)}
+svg .k{font-family:"Zen Antique",serif;text-anchor:middle;fill:#1b1b1b}
+svg .r{fill:#c3302a}
+svg .g{fill:#1f7a4f}
+.fit{width:100%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,16px);perspective:800px;transform-origin:50% 50%}
+.screen.big{position:fixed;inset:0;z-index:50;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.screen.big .stage{min-height:0}
+/* 全画面: 画面の大きさ（--u）に合わせて、キャラ・吹き出し・ボタンも大きくする */
+.screen.big{--u:min(1.1vh,.62vw)}
+.screen.big .ch{width:max(64px,calc(var(--u)*13))}
+.screen.big .bub{font-size:max(16px,calc(var(--u)*2.7));padding:calc(var(--u)*1.1) calc(var(--u)*1.8);border-radius:calc(var(--u)*1.8);margin-bottom:max(14px,calc(var(--u)*3))}
+.screen.big .bub .who{font-size:max(12px,calc(var(--u)*1.4))}
+.screen.big .bar{gap:max(8px,var(--u));padding:max(8px,calc(var(--u)*.8)) max(12px,calc(var(--u)*1.4))}
+.screen.big .bar button{font-size:max(15px,calc(var(--u)*1.6));min-height:max(44px,calc(var(--u)*5));padding:0 max(14px,calc(var(--u)*1.6));border-radius:calc(var(--u)*3)}@media(max-height:520px){.screen.big .stage{padding:6px 10px}
+.screen.big .talk{padding:0 6px 4px;gap:4px}.screen.big .ch{width:50px}
+.screen.big .bub{min-height:0;padding:6px 12px;margin-bottom:6px;font-size:15px;line-height:1.45}
+.screen.big .bar{flex-wrap:nowrap;gap:5px;padding:4px 8px}.screen.big .bar button{min-height:36px;min-width:36px;padding:0 9px;font-size:13px}
+.screen.big .bar .play{font-size:14px}.screen.big .cnt{display:none}.screen.big .prog{overflow:hidden}}
+body.bigon{overflow:hidden}
+#full{font-weight:700}
+.op3d{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 35%,var(--felt),var(--felt2));overflow:hidden;transition:opacity .38s}
+.op3d.out{opacity:0}
+.op3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.op-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.op-ttl{position:absolute;left:0;right:0;top:6%;text-align:center;opacity:0;transform:scale(.6);transition:opacity .35s,transform .5s cubic-bezier(.3,1.6,.5,1);pointer-events:none;text-shadow:0 3px 0 rgba(0,0,0,.35);padding:0 12px}
+.op3d.show .op-ttl{opacity:1;transform:none}
+.op-ttl small{display:block;font:700 clamp(12px,1.8vw,16px) "Zen Maru Gothic",sans-serif;color:var(--muted)}
+.op-ttl b{display:block;font:400 clamp(20px,3.4vw,32px)/1.2 "Zen Antique",serif;color:var(--gold)}
+.op-ttl span{display:block;font:400 clamp(30px,6vw,58px)/1.15 "Zen Antique",serif;color:var(--on)}
+.op-skip{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:var(--on);cursor:pointer;font-size:14px}
+</style>
+<link rel="stylesheet" href="../common/piyo.css"><script src="../common/tiles.js"></script><script src="../common/piyo.js" defer></script>
+<style id="rule2">
+/* 第3版（2026-12-08）: メニューと同じ「漆・金・朱・筆文字」の見た目。中身（セリフ・クイズ・しくみ）は第2版のまま */
+.screen{border-radius:10px;color:var(--on);
+  background:radial-gradient(ellipse at 50% 10%,rgba(255,226,170,.18),transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 40%,var(--felt),var(--felt2));
+  box-shadow:0 0 0 2px #f3d27a,0 0 0 5px #2a1206,0 0 0 7px #a8772c,0 0 0 8px #f3d27a,0 22px 50px rgba(0,0,0,.6),inset 0 0 140px rgba(0,0,0,.5)}
+.screen.big{box-shadow:inset 0 0 160px rgba(0,0,0,.55)}
+.ttl,.sx,.op-ttl span{font-family:'Yuji Syuku',serif;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.big,.mid,.op,.op-ttl b,.seat .ctr{font-family:'Yuji Syuku',serif;font-weight:400;
+  background:linear-gradient(180deg,#fffbe6 0%,#f7dc84 36%,#c48e2c 49%,#8a5a14 51%,#dcb050 66%,#fff3bf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #1e0e04) drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.mid rt,.big rt{color:#f3d27a;-webkit-text-fill-color:#f3d27a}
+.seat .ctr small{-webkit-text-fill-color:var(--muted)}
+.lab b{color:#ffe08a}
+.tag{font-family:'Shippori Mincho B1',serif;font-weight:800;background:linear-gradient(180deg,var(--gd1),var(--gd2));color:#2a1406;border-radius:4px;box-shadow:0 2px 0 #6a4410,0 4px 8px rgba(0,0,0,.35)}
+.tag.red{background:linear-gradient(180deg,#e8604a,#a8302a);color:#fff3d6;box-shadow:0 2px 0 #5a160c,0 4px 8px rgba(0,0,0,.35)}
+.tag.grn{background:linear-gradient(180deg,#3fb874,#1a6a40);color:#f0fff4;box-shadow:0 2px 0 #0f3a24,0 4px 8px rgba(0,0,0,.35)}
+.tag.wht{background:linear-gradient(180deg,#fff,#efe6cf);color:#2a1406;box-shadow:0 2px 0 #a8956a,0 4px 8px rgba(0,0,0,.35)}
+.grp{border:1.5px solid rgba(243,210,122,.28);border-radius:8px;background:rgba(0,0,0,.16)}
+.grp.hl{border-color:#f3d27a;background:rgba(243,210,122,.1);box-shadow:0 0 18px rgba(243,210,122,.25)}
+.wig,.glow,.t.q{outline-color:#ffe08a}
+.seat{background:linear-gradient(180deg,rgba(46,22,16,.75),rgba(27,11,8,.75));border:1.5px solid #a8772c;border-radius:8px;box-shadow:inset 0 0 0 4px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.4)}
+table.lim{background:linear-gradient(180deg,var(--lq1),var(--lq2));border:1px solid #6a4a2a}
+.lim th,.lim td{border-bottom-color:rgba(168,119,44,.35)!important}
+.lim tr.ym td{color:#ffe08a}
+.bou{background:linear-gradient(180deg,#fff,#efe6cf);box-shadow:0 2px 0 var(--back),0 4px 6px rgba(0,0,0,.4)}
+
+/* キャラクター（共通の「漆の札」の色をつけない） */
+.ch{width:clamp(72px,12.5vw,124px)}
+@media(max-width:640px){.ch{width:64px}}
+.screen .ch{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.screen .ch.idle{filter:saturate(.55) brightness(.68) drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.ch svg{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.ch.cp svg{animation-duration:2.6s;animation-delay:-.8s}
+@keyframes breathe{50%{transform:scale(1.025,.975)}}
+.ch.talk svg{animation:bob .44s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px) scale(1.01,.99)}}
+.ch .emo{font-family:'Yuji Syuku',serif;font-weight:400;color:#ffe08a;text-shadow:0 2px 0 #2a1206}
+
+/* ふきだし：漆の札＋朱の名札 */
+.bub{background:linear-gradient(180deg,#2e1610,#1b0b08);color:var(--ink);border:1.5px solid #a8772c;border-radius:10px;
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),inset 0 0 0 4px rgba(243,210,122,.18),0 8px 18px rgba(0,0,0,.45)}
+.bub .who{align-self:flex-start;font-family:'Shippori Mincho B1',serif;font-weight:800;color:#fff3d6;background:linear-gradient(180deg,#d8503c,#a02a20);padding:0 10px;border-radius:3px;margin:-2px 0 4px;letter-spacing:.08em;box-shadow:0 1px 0 #4a120a}
+.bub.wp .who{color:#f0fff4;background:linear-gradient(180deg,#3fb874,#1a6a40);box-shadow:0 1px 0 #0f3a24}
+.bub::after{border:0;width:14px;height:14px;left:-8px;bottom:16px;background:#1f0d09;border-left:1.5px solid #a8772c;border-bottom:1.5px solid #a8772c;transform:rotate(45deg)}
+.bub.wp::after{left:auto;right:-8px;border:0;border-top:1.5px solid #a8772c;border-right:1.5px solid #a8772c}
+
+/* クイズ */
+.quiz .q{font-family:'Shippori Mincho B1',serif;font-weight:800;background:linear-gradient(180deg,#2e1610,#1b0b08);color:#ffe08a;border:1.5px solid #a8772c;border-radius:6px;padding:4px 22px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.quiz .opts button{font-family:'Shippori Mincho B1',serif;font-weight:800;border-radius:8px;border:1.5px solid #6a4a2a;background:linear-gradient(180deg,var(--lq1),var(--lq2));color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,210,150,.12),0 4px 10px rgba(0,0,0,.4);transition:transform .15s,border-color .15s}
+.quiz .opts button:hover:not(:disabled){background:linear-gradient(180deg,#3a1c12,#22100a);border-color:#f3d27a;transform:translateY(-1px)}
+.quiz .opts button.ok{background:linear-gradient(180deg,#1e5a3a,#0c2a1a);border-color:#8fe6b4;color:#eafff2}
+.quiz .opts button.ng{background:linear-gradient(180deg,#6a2014,#2a0a06);border-color:#ff8a6c;color:#ffe6dc}
+.maru{font-family:'Yuji Syuku',serif;font-weight:400;color:rgba(216,64,46,.9);text-shadow:0 0 30px rgba(255,200,120,.35)}
+.maru.batsu{color:rgba(120,170,255,.85)}
+
+/* 操作の帯 */
+.bar{background:linear-gradient(180deg,#24120d,#140806);box-shadow:inset 0 1px 0 #a8772c,inset 0 2px 0 rgba(0,0,0,.5)}
+.bar button{border-color:rgba(243,210,122,.4);color:var(--ink);border-radius:6px}
+.bar button:hover{background:rgba(243,210,122,.08)}
+.bar button.play{background:linear-gradient(180deg,var(--gd1),var(--gd2));color:#2a1406;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #6a4410;font-family:'Shippori Mincho B1',serif;font-weight:800}
+.bar button[aria-pressed=true]{background:rgba(243,210,122,.18);color:#ffe08a;border-color:#f3d27a}
+.prog button::before{background:rgba(243,210,122,.16);height:5px;border-radius:1px}
+.prog button.q::before{background:rgba(216,80,60,.55)}
+.prog button.done::before{background:#a8772c}
+.prog button.now::before{background:#ffe08a;box-shadow:0 0 8px rgba(255,224,138,.7)}
+.screen.big .bar button{border-radius:calc(var(--u)*.8)}
+
+/* はじめの幕 */
+.start{background:radial-gradient(ellipse at 50% 45%,rgba(30,12,8,.55),rgba(10,4,2,.86))}
+.start .ttl{background:linear-gradient(180deg,#fffbe6 0%,#f7dc84 36%,#c48e2c 49%,#8a5a14 51%,#dcb050 66%,#fff3bf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #1e0e04) drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+.start .ttl rt{-webkit-text-fill-color:#f3d27a}
+.start button{border-radius:6px;background:linear-gradient(180deg,var(--gd1),var(--gd2));color:#2a1406;font-family:'Shippori Mincho B1',serif;font-weight:800;letter-spacing:.1em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #6a4410,0 10px 24px rgba(0,0,0,.5)}
+.start button.ghost{background:rgba(0,0,0,.25);color:var(--ink);border:1.5px solid rgba(243,210,122,.55);box-shadow:none}
+
+/* 話の一覧 */
+.eps button{border-radius:8px;border:1.5px solid #6a4a2a;background:linear-gradient(180deg,var(--lq1),var(--lq2));color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,210,150,.12),0 3px 8px rgba(0,0,0,.35)}
+.eps button:hover{border-color:#a8772c}
+.eps button[aria-current=true]{border-color:#f3d27a;box-shadow:inset 0 0 0 1.5px #f3d27a,0 0 14px rgba(243,210,122,.3)}
+.chap h2{font-family:'Shippori Mincho B1',serif;color:#ffe08a}
+.op3d{background:radial-gradient(ellipse at 50% 35%,var(--felt),var(--felt2))}
+.op-skip{border-radius:6px;border-color:rgba(243,210,122,.5)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>麻雀のルール説明</h1>
+  <p class="lead">フクロウ先生とピヨの掛け合いで、動画のように進みます。全5話・1話3〜4分。</p>
+  <div class="screen" id="screen">
+    <div class="stage" id="stage"></div>
+    <div class="talk">
+      <div class="ch ct idle" id="chT"></div>
+      <div class="bub" id="bub" aria-live="polite"></div>
+      <div class="ch cp idle" id="chP"></div>
+    </div>
+    <div class="bar">
+      <button class="play" id="play">▶ 再生</button>
+      <button id="prev" aria-label="前の場面">◀◀</button>
+      <button id="next" aria-label="次の場面">▶▶</button>
+      <div class="prog" id="prog"></div>
+      <span class="cnt" id="cnt"></span>
+      <button id="voice" aria-pressed="true">声あり</button>
+      <button id="sfx" aria-pressed="true">効果音</button>
+      <button id="speed" aria-pressed="false">ゆっくり</button>
+      <button id="full" aria-pressed="false">⛶ 全画面</button>
+    </div>
+    <div class="start" id="start"></div>
+  </div>
+  <p class="note">音声: VOICEVOX:青山龍星（フクロウ先生）、VOICEVOX:ずんだもん（ピヨ）</p>
+  <p class="note" id="vnote"></p>
+  <div class="chap"><h2>話を選ぶ</h2><div class="eps" id="eps"></div></div>
+</div>
+<script>
+{
+const KN='一二三四五六七八九',HN=['東','南','西','北','白','發','中'];
+const bt=t=>t>=34?(t-34)*9+4:t;
+const PIN=[[[20,27]],[[20,16],[20,38]],[[11,13],[20,27],[29,41]],[[13,16],[27,16],[13,38],[27,38]],[[12,14],[28,14],[20,27],[12,40],[28,40]],[[13,12],[27,12],[13,27],[27,27],[13,42],[27,42]],[[10,9],[20,14],[30,19],[13,32],[27,32],[13,44],[27,44]],[[13,9],[27,9],[13,21],[27,21],[13,33],[27,33],[13,45],[27,45]],[[10,12],[20,12],[30,12],[10,27],[20,27],[30,27],[10,42],[20,42],[30,42]]];
+const B='#2456b8',G='#1f7a4f',R='#c3302a';
+const PC=[[R],[G,B],[B,R,G],[B,G,G,B],[B,G,R,G,B],[G,G,R,R,R,R],[G,G,G,R,R,R,R],[B,B,B,B,B,B,B,B],[B,B,B,R,R,R,G,G,G]];
+const PR=[11,7.5,6.5,6.5,6,5.5,5,5,5];
+const SOU=[null,[[20,17],[20,37]],[[20,17],[13,37],[27,37]],[[13,17],[27,17],[13,37],[27,37]],[[11,17],[29,17],[20,27,1],[11,37],[29,37]],[[11,17],[20,17],[29,17],[11,37],[20,37],[29,37]],[[20,10,1],[11,27],[20,27],[29,27],[11,42],[20,42],[29,42]],[[8,17],[16,17],[24,17],[32,17],[8,37],[16,37],[24,37],[32,37]],[[11,11],[20,11,1],[29,11],[11,27],[20,27,1],[29,27],[11,43],[20,43,1],[29,43]]];
+const stick=(x,y,h,c,w=5.2)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2.4" fill="${c}"/><rect x="${x-w/2}" y="${y-.6}" width="${w}" height="1.2" fill="#fff" opacity=".75"/>`;
+const tilt=(x,y,h,c,a)=>`<g transform="rotate(${a} ${x} ${y})">${stick(x,y,h,c,4.8)}</g>`;
+const SOU8=tilt(8,15,17,G,0)+tilt(15.5,15,17,G,18)+tilt(24.5,15,17,G,-18)+tilt(32,15,17,G,0)+tilt(8,39,17,G,0)+tilt(15.5,39,17,G,-18)+tilt(24.5,39,17,G,18)+tilt(32,39,17,G,0);
+const BIRD=`<g transform="translate(4.5 2) scale(.88)"><g transform="rotate(-28 15 33)"><ellipse cx="9" cy="33" rx="8" ry="3" fill="${B}"/></g><g transform="rotate(-8 14 37)"><ellipse cx="7" cy="38" rx="8" ry="2.8" fill="${R}"/></g><g transform="rotate(12 14 40)"><ellipse cx="8" cy="43" rx="7.5" ry="2.6" fill="${G}"/></g>`+
+ `<line x1="19" y1="38" x2="17" y2="48" stroke="${R}" stroke-width="1.6" stroke-linecap="round"/><line x1="23" y1="38" x2="24" y2="48" stroke="${R}" stroke-width="1.6" stroke-linecap="round"/>`+
+ `<ellipse cx="20" cy="30" rx="8.5" ry="10" fill="${G}"/><path d="M14 27 Q20 22 26 28 Q22 36 15 34 Z" fill="#14573a"/>`+
+ `<circle cx="24" cy="15" r="5.5" fill="${G}"/><path d="M28.5 14 L34 15.5 L28.5 17.5 Z" fill="${R}"/><circle cx="25.5" cy="14" r="1.6" fill="#fff"/><circle cx="25.8" cy="14" r=".8" fill="#1b1b1b"/>`+
+ `<path d="M22 10 Q21 5 24 4 Q24 7 26 9.5 Z" fill="${R}"/><path d="M21 18 Q19 22 18 24 L24 24 Q24 21 25 19 Z" fill="${G}"/></g>`;
+function face(t){if(window.TileArt)return TileArt.svg(t,'aria-hidden="true"');
+  if(t>=34){ // 赤5: ふつうの5の絵を、全部赤にする
+    return face(bt(t)).replace(/fill="#[0-9a-fA-F]{6}"/g,`fill="${R}"`).replace(/class="k"/g,'class="k r"');
+  }
+  let s='';
+  if(t<9){s=`<text x="20" y="23" class="k" font-size="19">${KN[t]}</text><text x="20" y="47" class="k r" font-size="20">萬</text>`}
+  else if(t<18){const n=t-9,r=PR[n];PIN[n].forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${PC[n][i]}"/><circle cx="${x}" cy="${y}" r="${r*.5}" fill="none" stroke="#fff" stroke-width="1.3"/>`});if(n===0)s+=`<circle cx="20" cy="27" r="14.5" fill="none" stroke="${B}" stroke-width="1.6" stroke-dasharray="2 2"/>`}
+  else if(t<27){const n=t-18;if(n===0){s=BIRD}else if(n===7){s=SOU8}else{const h=n===6?11:n===8?12:13;SOU[n].forEach(([x,y,red])=>{s+=stick(x,y,n===6&&red?11:h,red?R:G)})}}
+  else if(t===31){s=''} // 白は真っ白（うっしーさんの希望）
+  else{s=`<text x="20" y="37" class="k${t===32?' g':t===33?' r':''}" font-size="25">${HN[t-27]}</text>`}
+  return `<svg viewBox="0 0 40 54" aria-hidden="true">${s}</svg>`;
+}
+
+
+
+const RUBY={'順子':'シュンツ','刻子':'コーツ','雀頭':'ジャントウ','面子':'メンツ','七対子':'チートイツ','国士無双':'コクシムソウ','流局':'リュウキョク','半荘':'ハンチャン','立直':'リーチ','門前清自摸和':'メンゼンチンツモホー','断么九':'タンヤオ','役牌':'ヤクハイ','翻':'ハン','符':'フ','満貫':'マンガン','跳満':'ハネマン','倍満':'バイマン','三倍満':'サンバイマン','役満':'ヤクマン','平和':'ピンフ','一盃口':'イーペーコー','三色同順':'サンショクドウジュン','一気通貫':'イッキツウカン','対々和':'トイトイ','混一色':'ホンイツ','清一色':'チンイツ','麻雀':'マージャン','萬子':'マンズ','筒子':'ピンズ','索子':'ソーズ','数牌':'スーパイ','字牌':'ジハイ','風牌':'カゼハイ','三元牌':'サンゲンパイ','白':'ハク','發':'ハツ','中':'チュン','東':'トン','南':'ナン','西':'シャー','北':'ペー','牌':'パイ','1索':'イーソー'};
+const RE=new RegExp(Object.keys(RUBY).sort((a,b)=>b.length-a.length).join('|'),'g');
+const rb=s=>{const u=new Set();return s.replace(RE,m=>{if(u.has(m))return m;u.add(m);return `<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`})};
+const tile=(t,g,i=0,cls='')=>`<span class="t ${cls}" ${g!=null?`data-g="${g}"`:''} data-t="${t}" style="--i:${i}">${face(t)}</span>`;
+const tiles=(a,g,cls='')=>a.map((t,i)=>tile(t,g,i,cls)).join('');
+const R9=b=>[...Array(9).keys()].map(i=>b+i);
+
+/* キャラクター 第3版: メニューと同じ絵柄（ふち光・グラデーション・うろこ羽・金のめがね）。
+   部品の名前（.lid まぶた、.beak2 下くちばし、.emo）は第2版と同じなので、まばたき・話す動きはそのまま使える */
+const BODY_O='M50 24C78 24 91 48 90 72C89 95 72 106 50 106C28 106 11 95 10 72C9 48 22 24 50 24Z';
+const OWL=`<svg viewBox="0 0 100 110"><defs>
+<linearGradient id="oB" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#d4a878"/><stop offset=".55" stop-color="#9a6a42"/><stop offset="1" stop-color="#5a3820"/></linearGradient>
+<linearGradient id="oW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#4a2c16"/></linearGradient>
+<radialGradient id="oY" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#f8ead2"/><stop offset="1" stop-color="#d2b48a"/></radialGradient>
+<linearGradient id="oK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#d07a20"/></linearGradient>
+<linearGradient id="oS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28140500"/><stop offset="1" stop-color="#28140566"/></linearGradient>
+<clipPath id="oC"><path d="${BODY_O}"/></clipPath></defs>
+<path d="M14 58C4 70 4 88 14 100C18 88 20 74 22 62Z M86 58C96 70 96 88 86 100C82 88 80 74 78 62Z" fill="url(#oW)" stroke="#3a2414" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M24 34L17 12L37 27Z M76 34L83 12L63 27Z" fill="#7a4c28" stroke="#3a2414" stroke-width="1.4" stroke-linejoin="round"/>
+<g clip-path="url(#oC)"><rect width="100" height="110" fill="#ffd9a0"/><path transform="translate(-2.5 -1.5)" d="${BODY_O}" fill="url(#oB)"/>
+<ellipse cx="50" cy="83" rx="25" ry="26" fill="url(#oY)"/>
+<path d="M38 72q3 3 6 0M50 72q3 3 6 0M32 80q3 3 6 0M44 80q3 3 6 0M56 80q3 3 6 0M38 88q3 3 6 0M50 88q3 3 6 0M44 96q3 3 6 0" fill="none" stroke="rgba(120,80,40,.5)" stroke-width="1.1" stroke-linecap="round"/>
+<rect y="78" width="100" height="32" fill="url(#oS)"/></g>
+<path d="${BODY_O}" fill="none" stroke="#3a2414" stroke-width="1.6"/>
+<path d="M50 62C40 63 21 60 21 47C21 34 38 31 50 40C62 31 79 34 79 47C79 60 60 63 50 62Z" fill="url(#oY)"/>
+<circle cx="38" cy="47" r="9.5" fill="#fff" stroke="#3a2414" stroke-width=".8"/><circle cx="62" cy="47" r="9.5" fill="#fff" stroke="#3a2414" stroke-width=".8"/>
+<circle cx="39" cy="48" r="6" fill="#5a3410"/><circle cx="61" cy="48" r="6" fill="#5a3410"/><circle cx="39" cy="48" r="3.4" fill="#0d0603"/><circle cx="61" cy="48" r="3.4" fill="#0d0603"/>
+<circle cx="41.3" cy="45.4" r="2" fill="#fff"/><circle cx="63.3" cy="45.4" r="2" fill="#fff"/><circle cx="37" cy="50.6" r=".9" fill="#fff"/><circle cx="59" cy="50.6" r=".9" fill="#fff"/>
+<rect class="lid" x="28" y="37" width="20" height="20" rx="10" fill="#c9a06e"/><rect class="lid" x="52" y="37" width="20" height="20" rx="10" fill="#c9a06e"/>
+<g fill="none" stroke="#e0b04a" stroke-width="1.9"><circle cx="38" cy="47" r="11.5"/><circle cx="62" cy="47" r="11.5"/><path d="M48 43.5q2-2 4 0"/></g>
+<path d="M29.5 41a11 11 0 0 1 5-4.5M53.5 41a11 11 0 0 1 5-4.5" stroke="rgba(255,255,255,.65)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<ellipse cx="25" cy="58" rx="4.5" ry="2.6" fill="rgba(255,120,110,.38)"/><ellipse cx="75" cy="58" rx="4.5" ry="2.6" fill="rgba(255,120,110,.38)"/>
+<path class="beak2" d="M46.5 60L53.5 60L50 66Z" fill="#b8641a" stroke="#5a2a08" stroke-width=".7" stroke-linejoin="round"/>
+<path d="M45.5 53Q50 51 54.5 53Q51.5 60 50 63Q48.5 60 45.5 53Z" fill="url(#oK)" stroke="#5a2a08" stroke-width=".8" stroke-linejoin="round"/>
+<g fill="#e89a3a" stroke="#5a2a08" stroke-width=".9"><ellipse cx="38" cy="105" rx="3" ry="4" transform="rotate(15 38 105)"/><ellipse cx="43" cy="106" rx="3" ry="4"/><ellipse cx="57" cy="106" rx="3" ry="4"/><ellipse cx="62" cy="105" rx="3" ry="4" transform="rotate(-15 62 105)"/></g>
+</svg><span class="emo">!</span>`;
+const BODY_P='M50 30C76 30 88 52 87 74C86 96 70 106 50 106C30 106 14 96 13 74C12 52 24 30 50 30Z';
+const PIYO=`<svg viewBox="0 0 100 110"><defs>
+<radialGradient id="pB" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#c8f5d4"/><stop offset=".45" stop-color="#3fb874"/><stop offset="1" stop-color="#1a6a40"/></radialGradient>
+<linearGradient id="pW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0aa"/><stop offset="1" stop-color="#237a4c"/></linearGradient>
+<radialGradient id="pY" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#f4fff6"/><stop offset="1" stop-color="#b6e2c2"/></radialGradient>
+<linearGradient id="pR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#a8201a"/></linearGradient>
+<linearGradient id="pK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc070"/><stop offset="1" stop-color="#e0602a"/></linearGradient>
+<linearGradient id="pS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a281600"/><stop offset="1" stop-color="#0a281666"/></linearGradient>
+<clipPath id="pC"><path d="${BODY_P}"/></clipPath></defs>
+<path d="M46 33C41 21 47 10 56 12C52 16 53 20 57 22C60 16 67 16 69 20C62 22 58 28 55 33Z" fill="url(#pR)" stroke="#4a0e08" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M17 64C4 74 6 90 16 97C20 86 22 76 25 68Z M83 64C96 74 94 90 84 97C80 86 78 76 75 68Z" fill="url(#pW)" stroke="#0f3a24" stroke-width="1.4" stroke-linejoin="round"/>
+<g clip-path="url(#pC)"><rect width="100" height="110" fill="#dfffe6"/><path transform="translate(-2.5 -1.5)" d="${BODY_P}" fill="url(#pB)"/>
+<ellipse cx="51" cy="84" rx="23" ry="21" fill="url(#pY)"/>
+<rect y="80" width="100" height="30" fill="url(#pS)"/></g>
+<path d="${BODY_P}" fill="none" stroke="#0f3a24" stroke-width="1.6"/>
+<circle cx="38" cy="54" r="10" fill="#fff" stroke="#0f3a24" stroke-width=".8"/><circle cx="62" cy="54" r="10" fill="#fff" stroke="#0f3a24" stroke-width=".8"/>
+<circle cx="39.5" cy="55.5" r="6.5" fill="#1d2a23"/><circle cx="60.5" cy="55.5" r="6.5" fill="#1d2a23"/>
+<circle cx="42" cy="52.4" r="2.5" fill="#fff"/><circle cx="63" cy="52.4" r="2.5" fill="#fff"/><circle cx="37.4" cy="58.4" r="1.1" fill="#fff"/><circle cx="58.4" cy="58.4" r="1.1" fill="#fff"/>
+<rect class="lid" x="27.5" y="43.5" width="21" height="21" rx="10.5" fill="#3fb874"/><rect class="lid" x="51.5" y="43.5" width="21" height="21" rx="10.5" fill="#3fb874"/>
+<ellipse cx="26" cy="66" rx="5" ry="3" fill="rgba(255,130,140,.55)"/><ellipse cx="74" cy="66" rx="5" ry="3" fill="rgba(255,130,140,.55)"/>
+<path class="beak2" d="M45.5 67L54.5 67L50 72.5Z" fill="#b84020" stroke="#6a1e08" stroke-width=".7" stroke-linejoin="round"/>
+<path d="M44 61Q50 58 56 61Q53 67 50 69.5Q47 67 44 61Z" fill="url(#pK)" stroke="#6a1e08" stroke-width=".8" stroke-linejoin="round"/>
+<g fill="#ff9a4a" stroke="#6a2a08" stroke-width=".9"><ellipse cx="39" cy="105" rx="3" ry="4" transform="rotate(15 39 105)"/><ellipse cx="44" cy="106" rx="3" ry="4"/><ellipse cx="56" cy="106" rx="3" ry="4"/><ellipse cx="61" cy="105" rx="3" ry="4" transform="rotate(-15 61 105)"/></g>
+</svg><span class="emo">!</span>`;
+
+/* 台本: 場面 {v:絵, L:[セリフ]} または {quiz}。セリフ {w:'t'先生|'p'ピヨ, t:字幕, s:読み上げ(なければ字幕から), g:出す番号, fx:動き, m:'jump'|'shock'} */
+const EP1=[
+ {v:`<div class="ttl" data-g="1">第1話　牌の種類</div><div class="row" data-g="2">${tiles([0,9,18,27,31],null,'sm')}</div>`,
+  L:[{w:'p',t:rb('先生！麻雀って、むずかしそう……'),s:'せんせい！マージャンって、むずかしそう。',m:'shock'},
+     {w:'t',t:'だいじょうぶ。まずは道具から。今日は「牌の種類」だよ。',s:'だいじょうぶ。まずは道具から。きょうは、パイの種類だよ。',g:1,fx:'whoosh'},
+     {w:'p',t:'牌って、このカードみたいなやつ？',s:'パイって、このカードみたいなやつ？',g:2}]},
+ {v:`<div class="lab" data-g="1">牌は、ぜんぶで……</div><div class="big" data-g="2"><span data-count="136">0</span>枚</div><div class="row" data-g="3">${tiles([4,4,4,4],3)}</div><div class="lab" data-g="3">種類は <b>34種類</b>。同じ牌が <b>4枚ずつ</b></div>`,
+  L:[{w:'t',t:'ピヨ、牌はぜんぶで何枚あると思う？',s:'ピヨ、パイは、ぜんぶで何まいあると思う？',g:1},
+     {w:'p',t:'えーと……50枚くらい？'},
+     {w:'t',t:'正解は……',s:'正解は',g:2,fx:'count'},
+     {w:'t',t:'136枚！',s:'ひゃくさんじゅうろくまい！',fx:'ding'},
+     {w:'p',t:'多すぎ！そんなに覚えられないよ〜',s:'おおすぎ！そんなに、おぼえられないよー',m:'shock'},
+     {w:'t',t:'安心して。同じ牌が4枚ずつあるから、種類は34種類だけ。',s:'あんしんして。同じパイが、よんまいずつあるから、種類は、さんじゅうよん種類だけ。',g:3}]},
+ {v:`<div class="mid" data-g="1">${rb('萬子')}</div><div class="row">${tiles(R9(0),2)}</div><div class="row" data-g="3"><span class="tag">萬 ＝ 1万円の「万」</span></div>`,
+  L:[{w:'t',t:rb('1つめは萬子。漢数字と「萬」の字が書いてあるよ。'),s:'ひとつめは、マンズ。かんすうじと、マンの字が、書いてあるよ。',g:2,fx:'deal'},
+     {w:'p',t:'萬って、1万円の「万」？',s:'マンって、いちまんえんの、まん？',g:3},
+     {w:'t',t:'そう、むかしの書き方なんだ。お金持ちの牌だね。',s:'そう、むかしの書き方なんだ。お金持ちのパイだね。'},
+     {w:'p',t:'お金持ち！好きになりそう！',s:'おかねもち！すきになりそう！',m:'jump'}]},
+ {v:`<div class="mid" data-g="1">${rb('筒子')}</div><div class="row">${tiles(R9(9),2)}</div><div class="row" data-g="3"><span class="tag">丸の数 ＝ 数字</span></div>`,
+  L:[{w:'t',t:rb('2つめは筒子。丸の数が、そのまま数字だよ。'),s:'ふたつめは、ピンズ。まるの数が、そのまま数字だよ。',g:2,fx:'deal'},
+     {w:'p',t:'丸いおだんごみたい。おいしそう〜',s:'まるい、おだんごみたい。おいしそう。'},
+     {w:'t',t:'食べちゃダメだよ。数えるだけでいいからね。',s:'たべちゃ、だめだよ。かぞえるだけで、いいからね。',g:3}]},
+ {v:`<div class="mid" data-g="1">${rb('索子')}</div><div class="row" id="souRow">${tiles(R9(18),2)}</div><div class="row" data-g="3"><span class="tag">竹の棒の数 ＝ 数字</span><span class="tag red">1だけは鳥！</span></div>`,
+  L:[{w:'t',t:rb('3つめは索子。竹の棒の数が数字だよ。'),s:'みっつめは、ソーズ。たけの棒の数が、数字だよ。',g:2,fx:'deal'},
+     {w:'p',t:'あれ？ 1のところに鳥がいる！',s:'あれ？イーのところに、とりがいる！',g:3,fx:'wig:18',m:'shock'},
+     {w:'t',t:'そう。1だけは鳥の絵。いちばんまちがえやすい牌なんだ。',s:'そう。イーだけは、とりの絵。いちばん、まちがえやすいパイなんだ。'},
+     {w:'p',t:'……ぼくのご先祖さまかも。',s:'ぼくの、ごせんぞさまかも。',m:'jump'},
+     {w:'t',t:'……たしかに、ちょっと似てるね。',s:'たしかに、ちょっと、にてるね。'}]},
+ {quiz:{q:'この牌は なに？',show:tile(18,null,0,'xl'),opts:['1索','1筒','白'],ans:0,
+   ok:{w:'t',t:'正解！1索は鳥の絵、だったね。',s:'せいかい！イーソーは、とりの絵、だったね。'},
+   ng:{w:'t',t:'おしい！これは1索。鳥の絵は1索だよ。',s:'おしい！これは、イーソー。とりの絵は、イーソーだよ。'}}},
+ {v:`<div class="row sm" style="gap:clamp(6px,1.4vw,14px)"><div class="grp" data-g="1"><div class="row">${tiles(R9(0))}</div><div class="lab">${rb('萬子')}</div></div><div class="grp" data-g="1"><div class="row">${tiles(R9(9))}</div><div class="lab">${rb('筒子')}</div></div><div class="grp" data-g="1"><div class="row">${tiles(R9(18))}</div><div class="lab">${rb('索子')}</div></div></div><div class="mid" data-g="2">${rb('数牌')} 9 × 3 ＝ 27種類</div>`,
+  L:[{w:'t',t:rb('萬子・筒子・索子。数字のある3つをまとめて「数牌」というよ。'),s:'マンズ、ピンズ、ソーズ。数字のある、みっつをまとめて、スーパイというよ。',g:1,fx:'whoosh'},
+     {w:'p',t:'9種類が3つだから……27種類！',s:'きゅう種類が、みっつだから、にじゅうなな種類！',g:2,m:'jump'},
+     {w:'t',t:'計算が早いね！',s:'計算が、はやいね！'}]},
+ {v:`<div class="mid" data-g="1">${rb('風牌')}</div><div class="row" id="chant">${tiles([27,28,29,30],2)}</div><div class="row" data-g="3"><span class="tag">トン・ナン・シャー・ペー</span></div>`,
+  L:[{w:'t',t:'ここからは、字が書いてある牌。まずは、方角をあらわす4つ。',s:'ここからは、字が書いてあるパイ。まずは、方角をあらわす、よっつ。',g:2,fx:'deal'},
+     {w:'p',t:'東・南・西・北。とう、なん、せい、ほく！',s:'とう、なん、せい、ほく！'},
+     {w:'t',t:'ざんねん。麻雀では「トン・ナン・シャー・ペー」と読むんだ。',s:'ざんねん。マージャンでは、トン、ナン、シャー、ペー、と読むんだ。',g:3},
+     {w:'p',t:'シャー？ペー？ 呪文みたい……',s:'シャー？ペー？じゅもんみたい。',m:'shock'},
+     {w:'t',t:'リズムで覚えよう。せーの！',s:'リズムで、おぼえよう。せーの！'},
+     {w:'p',t:'トン！ナン！シャー！ペー！',s:'トン！ナン！シャー！ペー！',fx:'chant',m:'jump'}]},
+ {v:`<div class="mid" data-g="1">${rb('三元牌')}</div><div class="row">${tiles([31,32,33],2)}</div><div class="row" data-g="3"><span class="tag wht">白 ＝ まっしろ</span><span class="tag grn">發 ＝ 緑</span><span class="tag red">中 ＝ 赤</span></div>`,
+  L:[{w:'t',t:rb('次は三元牌。白・發・中の3つ。'),s:'つぎは、サンゲンパイ。ハク、ハツ、チュンの、みっつ。',g:2,fx:'deal'},
+     {w:'p',t:'先生！ この牌、何も書いてないよ。書き忘れ？',s:'せんせい！このパイ、なにも書いてないよ。書きわすれ？',fx:'wig:31',m:'shock'},
+     {w:'t',t:'書き忘れじゃないよ。何も書いてないのが「白」なんだ。',s:'書きわすれじゃないよ。なにも書いてないのが、ハク、なんだ。'},
+     {w:'t',t:rb('白はまっしろ、發は緑、中は赤。色で覚えよう。'),s:'ハクは、まっしろ。ハツは、みどり。チュンは、あか。色で、おぼえよう。',g:3}]},
+ {quiz:{q:'この牌の 読み方は？',show:tile(29,null,0,'xl'),opts:['トン','シャー','ペー'],ans:1,
+   ok:{w:'p',t:'やった！ 西はシャー！',s:'やった！ シャー！',m:'jump'},
+   ng:{w:'t',t:'おしい！ 西はシャー。トン・ナン・シャー・ペーの3番目だよ。',s:'おしい！ これはシャー。トン、ナン、シャー、ペーの、さんばんめだよ。'}}},
+ {v:`<div class="row" style="gap:clamp(8px,2.4vw,24px);align-items:center"><div class="grp hl" data-g="1"><div class="mid">27</div><div class="lab">${rb('数牌')}</div></div><div class="op" data-g="2">＋</div><div class="grp hl" data-g="2"><div class="mid">7</div><div class="lab">${rb('字牌')}</div></div><div class="op" data-g="3">＝</div><div class="grp hl" data-g="3"><div class="mid">34種類</div><div class="lab">× 4枚 ＝ 136枚</div></div></div>`,
+  L:[{w:'t',t:'まとめるよ。数字のある牌が27種類。',s:'まとめるよ。数字のあるパイが、にじゅうなな種類。',g:1},
+     {w:'t',t:rb('字の牌は、方角4つと白・發・中で7種類。まとめて「字牌」。'),s:'字のパイは、方角よっつと、ハク、ハツ、チュンで、なな種類。まとめて、ジハイ。',g:2},
+     {w:'p',t:'あわせて34種類！ 4枚ずつで136枚！',s:'あわせて、さんじゅうよん種類！よんまいずつで、ひゃくさんじゅうろくまい！',g:3,fx:'ding',m:'jump'}]},
+ {v:`<div class="ttl" data-g="1">おしまい</div><div class="sub" data-g="2">次回「アガリの形」</div>`,
+  L:[{w:'p',t:'なんだか、もう覚えた気がする！',s:'なんだか、もう、おぼえた気がする！',g:1,m:'jump'},
+     {w:'t',t:'次は、牌をそろえてアガる形を見てみよう。',s:'つぎは、パイをそろえて、アガる形を、見てみよう。',g:2},
+     {w:'p',t:'またね〜！',s:'またねー！'}]},
+];
+
+﻿/* ---------- 第2話〜第5話 ---------- */
+function parse(s){const L=[];let buf=[];for(const ch of s){if(ch>='0'&&ch<='9')buf.push(+ch);else{const b={m:0,p:9,s:18,z:27}[ch];buf.forEach(d=>L.push(b+d-1));buf=[]}}return L}
+const H=(s,cls='')=>tiles(parse(s),null,cls);                 // 牌を並べる（いっしょに出る）
+const HG=(s,g,cls='')=>tiles(parse(s),g,cls);                 // 牌を1枚ずつ出す
+const GR=(s,lab,g,hl,id)=>`<div class="grp${hl?' hl':''}${id?' ch-i':''}"${g==null?'':` data-g="${g}"`}><div class="row">${H(s)}</div>${lab?`<div class="lab">${lab}</div>`:''}</div>`;
+const TAG=(t,g,c='')=>`<span class="tag ${c}" data-g="${g}">${t}</span>`;
+const SEAT=(g,oya)=>`<div class="seat" data-g="${g}"><div class="sx s-top">西</div><div class="sx s-left">北</div><div class="sx s-right">南</div><div class="sx s-bot">東${oya?'<span class="tag red" style="margin-left:4px">親</span>':''}</div><div class="ctr" data-g="${g+1}">⟲<small>東→南→西→北</small></div></div>`;
+const RB=s=>rb(s);
+
+const EP2=[
+ {v:`<div class="ttl" data-g="1">第2話　アガリの形</div><div class="row" data-g="2">${H('234m678p555s777z99p','sm')}</div>`,
+  L:[{w:'p',t:'先生、どうなったら「アガリ」なの？',s:'せんせい、どうなったら、アガリなの？'},
+     {w:'t',t:'今日は、そのアガリの形を見ていこう。',s:'きょうは、そのアガリの形を、見ていこう。',g:1,fx:'whoosh'},
+     {w:'t',t:'たとえば、こんな手がアガリだよ。',s:'たとえば、こんな手が、アガリだよ。',g:2}]},
+ {v:`<div class="row sm" data-g="1">${H('234m678p555s777z99p')}</div><div class="row sm" data-g="2" style="gap:clamp(4px,1vw,10px)">${GR('234m','3枚',2)}${GR('678p','3枚',2)}${GR('555s','3枚',2)}${GR('777z','3枚',2)}${GR('99p','2枚',2,1)}</div><div class="mid" data-g="3">3＋3＋3＋3＋2 ＝ 14枚</div>`,
+  L:[{w:'t',t:'アガるときの手は、14枚。',s:'アガるときの手は、じゅうよんまい。',g:1},
+     {w:'t',t:'3枚のまとまりが4つと、2枚のまとまりが1つに分けられる。',s:'さんまいのまとまりが、よっつと、にまいのまとまりが、ひとつに、わけられる。',g:2,fx:'whoosh'},
+     {w:'p',t:'3、3、3、3、2……足して14！',s:'さん、さん、さん、さん、に。たして、じゅうよん！',g:3,fx:'ding',m:'jump'}]},
+ {v:`<div class="mid" data-g="1">${RB('順子')}</div><div class="row" style="gap:clamp(6px,1.6vw,16px)">${GR('123m','',2)}${GR('456p','',2)}${GR('789s','',2)}</div><div class="row" data-g="3"><span class="tag">同じ種類で、数字が3つ続く</span><span class="tag red">${RB('字牌')}は順子にならない</span></div>`,
+  L:[{w:'t',t:'3枚のまとまりを「面子」という。1つめは順子。',s:'さんまいのまとまりを、メンツという。ひとつめは、シュンツ。',g:1},
+     {w:'t',t:'同じ種類の牌で、数字が3つ続いたものだよ。',s:'おなじ種類のパイで、数字が、みっつ続いたものだよ。',g:2,fx:'pop3'},
+     {w:'p',t:'1、2、3……階段みたい！',s:'イー、リャン、サン。かいだんみたい！',m:'jump'},
+     {w:'t',t:'そう、階段。字牌には数字がないから、順子は作れないよ。',s:'そう、かいだん。ジハイには数字がないから、シュンツは、作れないよ。',g:3}]},
+ {v:`<div class="mid" data-g="1">${RB('刻子')}</div><div class="row" style="gap:clamp(6px,1.6vw,16px)">${GR('555p','',2)}${GR('111z','',2)}${GR('999m','',2)}</div><div class="row" data-g="3"><span class="tag">同じ牌が3枚</span><span class="tag grn">${RB('字牌')}でもOK</span></div>`,
+  L:[{w:'t',t:'2つめは刻子。同じ牌が3枚そろったもの。',s:'ふたつめは、コーツ。おなじパイが、さんまい、そろったもの。',g:2,fx:'pop3'},
+     {w:'p',t:'三つ子だ！',s:'みつごだ！',m:'jump'},
+     {w:'t',t:'うまいこと言うね。刻子なら、字牌でも作れるよ。',s:'うまいこと言うね。コーツなら、ジハイでも、作れるよ。',g:3}]},
+ {v:`<div class="mid" data-g="1">${RB('雀頭')}</div><div class="row" style="gap:clamp(10px,2.4vw,24px)">${GR('55z','',2,1)}${GR('88s','',2,1)}</div><div class="row" data-g="3"><span class="tag">同じ牌が2枚</span><span class="tag red">アガリの手に、かならず1つ</span></div>`,
+  L:[{w:'t',t:'2枚のまとまりは雀頭。同じ牌が2枚だよ。',s:'にまいのまとまりは、ジャントウ。おなじパイが、にまいだよ。',g:2,fx:'pop3'},
+     {w:'p',t:'雀の頭？ じゃあ、ぼくの仲間だ！',s:'すずめの、あたま？じゃあ、ぼくの、なかまだ！',m:'jump'},
+     {w:'t',t:'ははは。頭は1つだけ、と覚えておこう。',s:'ははは。あたまは、ひとつだけ、と、おぼえておこう。',g:3}]},
+ {v:`<div class="mid" data-g="1">${RB('面子')} 4つ ＋ ${RB('雀頭')} 1つ</div><div class="row" style="gap:clamp(4px,1vw,10px)">${GR('123m','',2,0,1)}${GR('456p','',2,0,1)}${GR('333s','',2,0,1)}${GR('666z','',2,0,1)}${GR('11m','',2,1,1)}</div><div class="row" data-g="3"><span class="tag">よんメンツ・いちジャントウ</span></div>`,
+  L:[{w:'t',t:rb('面子が4つと、雀頭が1つ。これが、基本のアガリの形。'),s:'メンツが、よっつと、ジャントウが、ひとつ。これが、基本のアガリの形。',g:2,fx:'whoosh'},
+     {w:'t',t:'「よんメンツ、いちジャントウ」と唱えて覚えよう。せーの！',s:'よんメンツ、いちジャントウ、と、となえて、おぼえよう。せーの！',g:3},
+     {w:'p',t:'よんメンツ！いちジャントウ！',s:'よんメンツ！いちジャントウ！',fx:'chant',m:'jump'}]},
+ {quiz:{q:'これは アガリの形？',show:`<div class="row sm">${H('123m456m789p222z55s')}</div>`,opts:['アガリの形','まだ'],ans:0,
+   ok:{w:'t',t:'正解！ 面子が4つと、5索の雀頭。アガリの形だね。',s:'せいかい！メンツが、よっつと、ウーソーのジャントウ。アガリの形だね。'},
+   ng:{w:'t',t:'おしい！ 123萬・456萬・789筒・南南南の4つと、5索の雀頭。アガリの形だよ。',s:'おしい！メンツが、よっつと、ウーソーのジャントウで、アガリの形だよ。'}}},
+ {v:`<div class="mid" data-g="1">テンパイ ＝ あと1枚でアガリ</div><div class="row" data-g="2">${H('123m456p789s111z5s')}<span class="t ura q" data-g="2"><b>？</b></span></div><div class="row" data-g="3"><span class="tag">5索がくれば アガリ！</span></div>`,
+  L:[{w:'t',t:'あと1枚でアガリ、という状態を「テンパイ」というよ。',s:'あと、いちまいで、アガリ、という状態を、テンパイ、というよ。',g:2},
+     {w:'p',t:'この手なら……5索がくればアガリだ！',s:'この手なら、ウーソーがくれば、アガリだ！',g:3,m:'jump'},
+     {w:'t',t:'そのとおり。待っている牌を「待ち」というんだ。',s:'そのとおり。まっているパイを、まち、というんだ。'}]},
+ {v:`<div class="mid" data-g="1">とくべつな形 ①　${RB('七対子')}</div><div class="row" style="gap:clamp(4px,1vw,10px)">${['11m','55m','33p','77p','22s','99s','66z'].map(s=>GR(s,'',2)).join('')}</div><div class="row" data-g="3"><span class="tag">同じ2枚の組 × 7つ ＝ 14枚</span></div>`,
+  L:[{w:'t',t:'実は、とくべつな形もある。1つめは、同じ2枚の組を7つ集める形。',s:'じつは、とくべつな形もある。ひとつめは、おなじにまいの組を、ななつ集める形。',g:2,fx:'pop3'},
+     {w:'p',t:'2枚ずつ7組で……やっぱり14枚！',s:'にまいずつ、ななくみで、やっぱり、じゅうよんまい！',g:3},
+     {w:'t',t:rb('七対子という役になるよ。同じ組を2つ使うのはダメだから注意してね。'),s:'チートイツという役になるよ。おなじ組を、ふたつ使うのは、だめだから、注意してね。'}]},
+ {v:`<div class="mid" data-g="1">とくべつな形 ②　${RB('国士無双')}</div><div class="row sm" data-g="2">${H('19m19p19s1234567z1z')}</div><div class="row" data-g="3"><span class="tag">1・9・字牌を 1枚ずつ全部</span><span class="tag">どれか1つを2枚</span><span class="tag red">役満！</span></div>`,
+  L:[{w:'t',t:'2つめは、1と9と字牌を、1枚ずつ全部集める形。',s:'ふたつめは、イーと、キューと、ジハイを、いちまいずつ、ぜんぶ集める形。',g:2,fx:'deal'},
+     {w:'t',t:rb('どれか1つを2枚にすればアガリ。国士無双という、すごい役なんだ。'),s:'どれか、ひとつを、にまいにすれば、アガリ。コクシムソウという、すごい役なんだ。',g:3},
+     {w:'p',t:'あっ、ぼくのご先祖さま（1索）も入ってる！',s:'あっ、ぼくの、ごせんぞさまも、入ってる！',fx:'wig:18',m:'jump'}]},
+ {quiz:{q:'順子は どれ？',show:`<div class="row" style="gap:16px">${GR('345m','A',null)}${GR('123z','B',null)}${GR('777p','C',null)}</div>`,opts:['A','B','C'],ans:0,
+   ok:{w:'p',t:'やった！ Aは数字が続いてるから順子！',s:'やった！エーは、数字が続いてるから、シュンツ！',m:'jump'},
+   ng:{w:'t',t:'おしい！ 順子はA。Bは字牌だから順子にならないし、Cは刻子だよ。',s:'おしい！シュンツは、エー。ビーはジハイだから、シュンツにならないし、シーは、コーツだよ。'}}},
+ {v:`<div class="ttl" data-g="1">おしまい</div><div class="sub" data-g="2">次回「ゲームの流れ」</div>`,
+  L:[{w:'p',t:'よんメンツ、いちジャントウ。もう忘れないよ！',s:'よんメンツ、いちジャントウ。もう、わすれないよ！',g:1,m:'jump'},
+     {w:'t',t:'次は、ゲームがどう進むのかを見てみよう。',s:'つぎは、ゲームが、どう進むのかを、見てみよう。',g:2},
+     {w:'p',t:'またね〜！',s:'またねー！'}]},
+];
+
+const EP3=[
+ {v:`<div class="ttl" data-g="1">第3話　ゲームの流れ</div>`,
+  L:[{w:'p',t:'牌とアガリの形はわかった。でも、どうやって遊ぶの？',s:'パイと、アガリの形は、わかった。でも、どうやって遊ぶの？'},
+     {w:'t',t:'今日は、ゲームの流れを見ていこう。',s:'きょうは、ゲームの流れを、見ていこう。',g:1,fx:'whoosh'}]},
+ {v:`${SEAT(1,true)}<div class="lab" data-g="3">東の人が <b>親</b>。ほかの3人は <b>子</b></div>`,
+  L:[{w:'t',t:'麻雀は4人で遊ぶ。席には、東・南・西・北の名前がつくよ。',s:'マージャンは、よにんで遊ぶ。せきには、トン、ナン、シャー、ペーの、名前がつくよ。',g:1},
+     {w:'t',t:'東の席の人を「親」という。親は、アガると点数が1.5倍になる。',s:'トンの席の人を、おや、という。おやは、アガると、点数が、いってんごばいになる。',g:3},
+     {w:'p',t:'親、いいなあ！ ずっと親がいい！',s:'おや、いいなあ！ずっと、おやがいい！',m:'jump'},
+     {w:'t',t:'そのかわり、ほかの人がツモでアガると、親は多めに払うんだ。',s:'そのかわり、ほかの人が、ツモでアガると、おやは、おおめに払うんだ。',m:'shock'}]},
+ {v:`<div class="lab" data-g="1">はじめに、みんな</div><div class="row">${tiles(Array(13).fill(0),2,'ura')}</div><div class="mid" data-g="3">13枚ずつ</div>`,
+  L:[{w:'t',t:'はじめに、みんなが牌を13枚ずつ持つ。',s:'はじめに、みんなが、パイを、じゅうさんまいずつ、持つ。',g:3,fx:'deal'},
+     {w:'p',t:'あれ？ アガリは14枚だったよね。1枚たりないよ？',s:'あれ？アガリは、じゅうよんまい、だったよね。いちまい、たりないよ？',m:'shock'},
+     {w:'t',t:'いいところに気がついたね。たりない1枚は、山から取ってくるんだ。',s:'いいところに、気がついたね。たりない、いちまいは、山から、取ってくるんだ。'}]},
+ {v:`<div class="row" style="align-items:center;gap:clamp(6px,1.4vw,14px)"><div class="row sm" data-g="1">${H('123m45p789s2366z')}</div><div class="op" data-g="2">＋</div><div class="grp hl" data-g="2"><div class="row sm">${H('6p')}</div><div class="lab">ツモ</div></div></div><div class="row" style="align-items:center;gap:12px"><div class="grp" data-g="3"><div class="row sm">${H('2z')}</div><div class="lab">いらない牌を捨てる</div></div></div><div class="row" data-g="4"><span class="tag">ツモる → 捨てる → ツモる → 捨てる……</span></div>`,
+  L:[{w:'t',t:'自分の番がきたら、山から1枚取る。これを「ツモ」という。',s:'自分の番がきたら、山から、いちまい取る。これを、ツモ、という。',g:2,fx:'pop3'},
+     {w:'t',t:'14枚になったら、いらない牌を1枚捨てて、13枚にもどす。',s:'じゅうよんまいに、なったら、いらないパイを、いちまい捨てて、じゅうさんまいに、もどす。',g:3},
+     {w:'p',t:'取って、捨てる。取って、捨てる……',s:'とって、すてる。とって、すてる。',g:4},
+     {w:'t',t:'そう。これをくり返して、アガリの形を目指すんだ。',s:'そう。これを、くりかえして、アガリの形を、めざすんだ。'}]},
+ {v:`${SEAT(1)}<div class="lab" data-g="3">自分の次は、<b>右どなり</b>の人</div>`,
+  L:[{w:'t',t:'番は、東・南・西・北の順にまわる。',s:'番は、トン、ナン、シャー、ペーの、じゅんに、まわる。',g:2},
+     {w:'t',t:'自分の次は、右どなりの人の番だよ。',s:'自分のつぎは、みぎどなりの人の、番だよ。',g:3},
+     {w:'p',t:'ぐるぐる回るんだね。目が回りそう……',s:'ぐるぐる、まわるんだね。めが、まわりそう。',m:'shock'}]},
+ {v:`<div class="row" style="gap:clamp(10px,3vw,30px);align-items:stretch"><div class="grp" data-g="1"><div class="mid">ロン</div><div class="lab">ほかの人が捨てた牌で アガる<br>→ 捨てた人が <b>1人で払う</b></div></div><div class="grp" data-g="2"><div class="mid">ツモ</div><div class="lab">自分で取った牌で アガる<br>→ ほかの <b>3人が払う</b></div></div></div>`,
+  L:[{w:'t',t:'アガり方は2つ。ほかの人が捨てた牌でアガるのが「ロン」。',s:'アガりかたは、ふたつ。ほかの人が、捨てたパイで、アガるのが、ロン。',g:1,fx:'pop3'},
+     {w:'t',t:'ロンされたら、捨てた人が1人で点数を払う。',s:'ロンされたら、捨てた人が、ひとりで、点数を払う。'},
+     {w:'t',t:'自分で取った牌でアガるのが「ツモ」。ほかの3人が払うよ。',s:'自分で取ったパイで、アガるのが、ツモ。ほかの、さんにんが、払うよ。',g:2,fx:'pop3'},
+     {w:'p',t:'ロン！ ツモ！ 言ってみたい！',s:'ロン！ツモ！言ってみたい！',m:'jump'}]},
+ {quiz:{q:'ほかの人が捨てた牌で アガるのは？',show:'',opts:['ロン','ツモ','ポン'],ans:0,
+   ok:{w:'t',t:'正解！ 捨てた牌でアガるのはロン。',s:'せいかい！捨てたパイで、アガるのは、ロン。'},
+   ng:{w:'t',t:'おしい！ 捨てた牌でアガるのはロン。自分で取ったらツモだよ。',s:'おしい！捨てたパイで、アガるのは、ロン。自分で取ったら、ツモだよ。'}}},
+ {v:`<div class="row" style="gap:clamp(14px,4vw,40px);align-items:flex-end"><div class="grp" data-g="1"><div class="row" style="--w:clamp(24px,4.6vw,44px)">${tile(13,null,0,'yoko')}${H('5p5p')}</div><div class="lab"><b>ポン</b>：同じ牌2枚 ＋ 捨てられた1枚<br>（だれからでも）</div></div><div class="grp" data-g="2"><div class="row" style="--w:clamp(24px,4.6vw,44px)">${tile(20,null,0,'yoko')}${H('4s5s')}</div><div class="lab"><b>チー</b>：続きの数字になる1枚<br>（左どなりの人からだけ）</div></div></div><div class="row" data-g="3"><span class="tag red">鳴くと リーチできない・役が減ることも</span></div>`,
+  L:[{w:'t',t:'人が捨てた牌をもらうこともできる。これを「鳴く」という。',s:'人が捨てたパイを、もらうことも、できる。これを、なく、という。'},
+     {w:'t',t:'同じ牌を2枚持っていて、3枚目をもらうのが「ポン」。だれからでももらえる。',s:'おなじパイを、にまい持っていて、さんまいめを、もらうのが、ポン。だれからでも、もらえる。',g:1,fx:'pop3'},
+     {w:'t',t:'数字の続きになる牌を、左どなりの人からだけもらえるのが「チー」。',s:'数字の、つづきになるパイを、ひだりどなりの人からだけ、もらえるのが、チー。',g:2,fx:'pop3'},
+     {w:'p',t:'ポン！チー！ なんだか、かわいい名前！',s:'ポン！チー！なんだか、かわいい名前！',m:'jump'},
+     {w:'t',t:'でも、鳴くとリーチができなくなったり、役が減ったりする。使いどころが大事だよ。',s:'でも、なくと、リーチが、できなくなったり、役が、へったりする。つかいどころが、だいじだよ。',g:3}]},
+ {v:`<div class="mid" data-g="1">山が なくなったら……</div><div class="big" data-g="2">${RB('流局')}</div><div class="lab" data-g="2">だれもアガれずに おわり（引き分けのようなもの）</div>`,
+  L:[{w:'t',t:'山の牌がなくなるまで、だれもアガれなかったら……',s:'山のパイが、なくなるまで、だれも、アガれなかったら。',g:1},
+     {w:'t',t:'「流局」。引き分けのようなものだよ。',s:'りゅうきょく。ひきわけの、ようなものだよ。',g:2,fx:'ding'},
+     {w:'p',t:'だれもアガれないこともあるんだ……',s:'だれも、アガれないことも、あるんだ。',m:'shock'}]},
+ {v:`<div class="row" data-g="1"><span class="tag">東1局</span><span class="tag">東2局</span><span class="tag">東3局</span><span class="tag">東4局</span></div><div class="row" data-g="2"><span class="tag grn">南1局</span><span class="tag grn">南2局</span><span class="tag grn">南3局</span><span class="tag grn">南4局</span></div><div class="mid" data-g="3">${RB('半荘')}＝ 1ゲーム</div><div class="lab" data-g="4">はじめは <b>25000点</b>。最後に いちばん多い人が勝ち</div>`,
+  L:[{w:'t',t:'アガリか流局までを「1局」という。1局ごとに、親が次の人に交代する。',s:'アガリか、りゅうきょくまでを、いっきょく、という。いっきょくごとに、おやが、つぎの人に、こうたいする。',g:1},
+     {w:'t',t:'親がアガったときは、親をもう1回続けられるよ。',s:'おやが、アガったときは、おやを、もういっかい、つづけられるよ。'},
+     {w:'t',t:'東場の4局と、南場の4局。あわせて「半荘」で1ゲームだ。',s:'トンバの、よんきょくと、ナンバの、よんきょく。あわせて、ハンチャンで、いちゲームだ。',g:3},
+     {w:'p',t:'ハンチャン……ラーメンとチャーハンのセットみたい！',s:'ハンチャン。ラーメンと、チャーハンの、セットみたい！',m:'jump'},
+     {w:'t',t:'それは半チャーハンだね。はじめは25000点ずつ持って、最後にいちばん多い人の勝ちだよ。',s:'それは、はんチャーハンだね。はじめは、にまんごせんてんずつ持って、さいごに、いちばん多い人の、勝ちだよ。',g:4}]},
+ {quiz:{q:'はじめに持つ牌は 何枚？',show:`<div class="row sm">${tiles(Array(5).fill(0),null,'ura')}<span style="font-size:28px;align-self:center">…</span></div>`,opts:['13枚','14枚','34枚'],ans:0,
+   ok:{w:'p',t:'13枚！ 1枚たりないから、山から取るんだよね！',s:'じゅうさんまい！いちまい、たりないから、山から、取るんだよね！',m:'jump'},
+   ng:{w:'t',t:'おしい！ はじめは13枚。ツモって14枚になったら、1枚捨てるんだったね。',s:'おしい！はじめは、じゅうさんまい。ツモって、じゅうよんまいに、なったら、いちまい捨てるんだったね。'}}},
+ {v:`<div class="ttl" data-g="1">おしまい</div><div class="sub" data-g="2">次回「役がないとアガれない」</div>`,
+  L:[{w:'p',t:'取って、捨てて、ロン！ だいぶわかってきた！',s:'とって、すてて、ロン！だいぶ、わかってきた！',g:1,m:'jump'},
+     {w:'t',t:'次は、アガるために大切な「役」の話をしよう。',s:'つぎは、アガるために、たいせつな、役の話を、しよう。',g:2},
+     {w:'p',t:'またね〜！',s:'またねー！'}]},
+];
+
+const EP4=[
+ {v:`<div class="ttl" data-g="1">第4話　役がないとアガれない</div>`,
+  L:[{w:'p',t:'アガリの形ができたら、アガれるんだよね？',s:'アガリの形が、できたら、アガれるんだよね？'},
+     {w:'t',t:'実は、もう1つ条件があるんだ。それが「役」。',s:'じつは、もう、ひとつ、条件があるんだ。それが、役。',g:1,fx:'whoosh'}]},
+ {v:`<div class="row" data-g="1">${H('123m789m456p111s99s')}</div><div class="row" data-g="2"><span class="tag red" style="font-size:1.2em">役なし → アガれない ✕</span></div><div class="lab" data-g="3">役 ＝ アガリの手につく「決まりごと」。<b>1つ以上</b>必要</div>`,
+  L:[{w:'t',t:'この手を見て。形はアガリだけど、役が1つもない。これでは、ロンでアガれないんだ。',s:'この手を見て。形は、アガリだけど、役が、ひとつもない。これでは、ロンで、アガれないんだ。',g:1},
+     {w:'p',t:'えー！ 形はできてるのに？',s:'えー！形は、できてるのに？',g:2,fx:'buzz',m:'shock'},
+     {w:'t',t:'役は、アガリの手につく決まりごと。1つ以上ないとアガれないルールなんだ。',s:'役は、アガリの手につく、決まりごと。ひとつ以上ないと、アガれない、ルールなんだ。',g:3},
+     {w:'t',t:'だから、役を作りながら手を進めるのが大事なんだよ。',s:'だから、役を作りながら、手を進めるのが、だいじなんだよ。'}]},
+ {v:`<div class="mid" data-g="1">${RB('立直')}</div><div class="row" data-g="2" style="--w:clamp(22px,4.4vw,42px)">${H('9m1z')}${tile(15,null,0,'yoko')}</div><div class="bou" data-g="2"></div><div class="row" data-g="3"><span class="tag">鳴かずにテンパイ</span><span class="tag">「リーチ」と言って1000点を出す</span><span class="tag red">あとは手を変えられない</span></div>`,
+  L:[{w:'t',t:'いちばん使いやすい役が、リーチ。',s:'いちばん、つかいやすい役が、リーチ。',g:1},
+     {w:'t',t:'鳴かずにテンパイしたら、「リーチ」と言って牌を横に置き、1000点棒を出す。',s:'なかずに、テンパイしたら、リーチと言って、パイを横に置き、せんてんぼうを、出す。',g:2,fx:'pop3'},
+     {w:'p',t:'言うだけで役になるの？ ずるい！',s:'言うだけで、役になるの？ずるい！',m:'jump'},
+     {w:'t',t:'ずるくないよ。リーチのあとは手を変えられない。そこがリスクなんだ。',s:'ずるくないよ。リーチのあとは、手を、かえられない。そこが、リスクなんだ。',g:3}]},
+ {v:`<div class="mid" data-g="1">${RB('門前清自摸和')}</div><div class="row" data-g="2"><span class="tag">鳴かずに</span><span class="tag">自分でツモってアガる</span><span class="tag grn">ふつうは「ツモ」とよぶ</span></div>`,
+  L:[{w:'t',t:'鳴かずに、自分でツモってアガると、それだけで役になる。',s:'なかずに、自分で、ツモって、アガると、それだけで、役になる。',g:2},
+     {w:'t',t:'名前は「メンゼンチンツモホー」。',s:'名前は、メンゼンチンツモホー。',g:1},
+     {w:'p',t:'名前、長すぎ！ 舌をかみそう！',s:'名前、ながすぎ！したを、かみそう！',m:'shock'},
+     {w:'t',t:'だから、ふつうは「ツモ」とよんでいるよ。',s:'だから、ふつうは、ツモ、と、よんでいるよ。'}]},
+ {v:`<div class="mid" data-g="1">${RB('断么九')}</div><div class="row" data-g="2">${H('234m567p345s678s55m')}</div><div class="row" data-g="3"><span class="tag">2〜8の数字だけで作る</span><span class="tag red">1・9・字牌は使わない</span><span class="tag grn">多くのルールで 鳴いてもOK</span></div>`,
+  L:[{w:'t',t:'2から8の数字だけで手を作ると、タンヤオという役になる。',s:'リャンから、パーの、数字だけで、手を作ると、タンヤオという役になる。',g:2},
+     {w:'t',t:'1と9と字牌は使わない。多くのルールでは、鳴いてもつくよ。',s:'イーと、キューと、ジハイは、使わない。おおくのルールでは、ないても、つくよ。',g:3},
+     {w:'p',t:'1は使わない……ぼくのご先祖さま、仲間はずれ？',s:'イーは、使わない。ぼくの、ごせんぞさま、なかまはずれ？',m:'shock'},
+     {w:'t',t:'だいじょうぶ。1索は、ほかの役でちゃんと活躍できるよ。',s:'だいじょうぶ。イーソーは、ほかの役で、ちゃんと活躍できるよ。'}]},
+ {v:`<div class="mid" data-g="1">${RB('役牌')}</div><div class="row" style="gap:clamp(8px,2vw,20px)">${GR('555z','',2)}${GR('666z','',2)}${GR('777z','',2)}</div><div class="row" data-g="3"><span class="tag">白・發・中を3枚</span><span class="tag grn">自分の風・場の風を3枚でもOK</span></div>`,
+  L:[{w:'t',t:'白・發・中のどれかを3枚そろえると、役牌という役。',s:'ハク、ハツ、チュンの、どれかを、さんまい、そろえると、ヤクハイという役。',g:2,fx:'pop3'},
+     {w:'t',t:'自分の席の風や、場の風の牌を3枚そろえても役になるよ。',s:'自分の席の風や、場の風のパイを、さんまい、そろえても、役になるよ。',g:3},
+     {w:'p',t:'3枚そろえるだけ！ 覚えやすい！',s:'さんまい、そろえるだけ！おぼえやすい！',m:'jump'}]},
+ {v:`<div class="mid" data-g="1">ほかにも たくさん</div><div class="row" data-g="2" style="max-width:640px">${['平和','一盃口','三色同順','一気通貫','対々和','混一色','清一色','七対子'].map(n=>`<span class="tag wht">${rb(n)}</span>`).join('')}</div><div class="lab" data-g="3">「役ドリル」で 練習できるよ</div>`,
+  L:[{w:'t',t:'役は、ほかにもたくさんある。少しずつ覚えていけばいいよ。',s:'役は、ほかにも、たくさんある。すこしずつ、おぼえていけば、いいよ。',g:2,fx:'deal'},
+     {w:'p',t:'こんなにあるの！？',s:'こんなに、あるの！？',m:'shock'},
+     {w:'t',t:'まずはリーチ・ツモ・タンヤオ・役牌の4つから。役ドリルで練習しよう。',s:'まずは、リーチ、ツモ、タンヤオ、ヤクハイの、よっつから。役ドリルで、練習しよう。',g:3}]},
+ {v:`<div class="row" data-g="1" style="align-items:center;gap:10px"><span class="lab">ドラ表示牌</span>${H('3p')}<span class="op">→</span><span class="lab">ドラ</span>${H('4p')}</div><div class="row" data-g="2"><span class="tag red" style="font-size:1.15em">ドラは 役ではない！</span></div><div class="lab" data-g="3">役があるときだけ、1枚ごとに点数がふえる（おまけ）</div>`,
+  L:[{w:'t',t:'注意してほしいのが「ドラ」。表示された牌の、次の牌がドラになる。',s:'注意してほしいのが、ドラ。表示されたパイの、つぎのパイが、ドラになる。',g:1},
+     {w:'t',t:'でも、ドラは役ではない。ドラだけではアガれないんだ。',s:'でも、ドラは、役ではない。ドラだけでは、アガれないんだ。',g:2,fx:'buzz'},
+     {w:'t',t:'役があるときは、ドラ1枚ごとに点数がふえるよ。',s:'役があるときは、ドラいちまいごとに、点数がふえるよ。',g:3},
+     {w:'p',t:'ドラは、おまけなんだね！',s:'ドラは、おまけなんだね！',m:'jump'}]},
+ {quiz:{q:'役ではないのは どれ？',show:'',opts:['リーチ','タンヤオ','ドラ'],ans:2,
+   ok:{w:'t',t:'正解！ ドラは役ではない、おまけだったね。',s:'せいかい！ドラは、役ではない、おまけだったね。'},
+   ng:{w:'t',t:'おしい！ 役ではないのはドラ。ドラだけではアガれないよ。',s:'おしい！役ではないのは、ドラ。ドラだけでは、アガれないよ。'}}},
+ {quiz:{q:'この手につく役は？',show:`<div class="row sm">${H('234m567p345s678s55m')}</div>`,opts:['タンヤオ','役牌','役なし'],ans:0,
+   ok:{w:'p',t:'2から8だけだから、タンヤオ！',s:'リャンから、パーだけだから、タンヤオ！',m:'jump'},
+   ng:{w:'t',t:'おしい！ 2から8の数字だけでできているから、タンヤオがつくよ。',s:'おしい！リャンから、パーの、数字だけで、できているから、タンヤオがつくよ。'}}},
+ {v:`<div class="ttl" data-g="1">おしまい</div><div class="sub" data-g="2">次回「点数のしくみ」</div>`,
+  L:[{w:'p',t:'役がないとアガれない。リーチ、ツモ、タンヤオ、役牌！',s:'役がないと、アガれない。リーチ、ツモ、タンヤオ、ヤクハイ！',g:1,m:'jump'},
+     {w:'t',t:'よく覚えたね。次は、アガったときの点数の話だよ。',s:'よく、おぼえたね。つぎは、アガったときの、点数の話だよ。',g:2},
+     {w:'p',t:'またね〜！',s:'またねー！'}]},
+];
+
+const EP5=[
+ {v:`<div class="ttl" data-g="1">第5話　点数のしくみ</div>`,
+  L:[{w:'p',t:'アガったら点数がもらえるんだよね。何点もらえるの？',s:'アガったら、点数が、もらえるんだよね。なんてん、もらえるの？'},
+     {w:'t',t:'今日は、点数のしくみを見ていこう。',s:'きょうは、点数の、しくみを、見ていこう。',g:1,fx:'whoosh'}]},
+ {v:`<div class="lab" data-g="1">はじめの持ち点</div><div class="big" data-g="2"><span data-count="25000">0</span>点</div><div class="lab" data-g="3">アガると、ほかの人から点数をもらえる</div>`,
+  L:[{w:'t',t:'はじめは、みんな25000点を持っている。',s:'はじめは、みんな、にまんごせんてんを、持っている。',g:2,fx:'count'},
+     {w:'t',t:'アガると、ほかの人から点数をもらう。',s:'アガると、ほかの人から、点数を、もらう。',g:3},
+     {w:'p',t:'いっぱいアガって、点数をふやしたい！',s:'いっぱい、アガって、点数を、ふやしたい！',m:'jump'}]},
+ {v:`<div class="mid" data-g="1">① ${RB('翻')}</div><div class="row" data-g="2"><span class="tag">リーチ 1翻</span><span class="op" style="font-size:22px">＋</span><span class="tag">ツモ 1翻</span><span class="op" style="font-size:22px">＋</span><span class="tag red">ドラ 1翻</span><span class="op" style="font-size:22px">＝</span><span class="tag grn">3翻</span></div><div class="lab" data-g="3">翻が多いほど 点数が高い</div>`,
+  L:[{w:'t',t:'点数は、まず「翻」で決まる。役やドラの数を、1翻、2翻と数えるんだ。',s:'点数は、まず、ハンで決まる。役や、ドラの数を、いっぱん、にはん、と数えるんだ。',g:1},
+     {w:'t',t:'たとえば、リーチとツモとドラ1枚なら、3翻。',s:'たとえば、リーチと、ツモと、ドラいちまいなら、さんはん。',g:2,fx:'pop3'},
+     {w:'p',t:'翻が多いほど、点数が高いんだね！',s:'ハンが多いほど、点数が、高いんだね！',g:3}]},
+ {v:`<div class="mid" data-g="1">② ${RB('符')}</div><div class="lab" data-g="2">手の形・待ち方・アガり方で決まる こまかい点数</div><div class="row" data-g="3"><span class="tag">30符・40符 がよく出る</span><span class="tag grn">はじめは 翻を数えられれば OK</span></div>`,
+  L:[{w:'t',t:'もう1つ、「符」という数もある。手の形や、待ち方で決まる、こまかい点数だよ。',s:'もう、ひとつ、フ、という数もある。手の形や、まちかたで決まる、こまかい点数だよ。',g:2},
+     {w:'p',t:'うう、頭がこんがらがってきた……',s:'うう、あたまが、こんがらがってきた。',m:'shock'},
+     {w:'t',t:'だいじょうぶ。30符や40符がよく出るから、はじめは翻を数えられればOK。',s:'だいじょうぶ。さんじゅっぷや、よんじゅっぷが、よく出るから、はじめは、ハンを、数えられれば、オーケー。',g:3}]},
+ {v:`<div class="row" style="gap:clamp(10px,3vw,30px);align-items:stretch"><div class="grp" data-g="1"><div class="lab">子のロン・1翻30符</div><div class="mid">1000点</div></div><div class="grp hl" data-g="2"><div class="lab">親のロン・1翻30符</div><div class="mid">1500点</div></div></div><div class="row" data-g="3"><span class="tag red">親は 子の 1.5倍</span></div>`,
+  L:[{w:'t',t:'たとえば、子が1翻30符でロンしたら、1000点。',s:'たとえば、こが、いっぱん、さんじゅっぷで、ロンしたら、せんてん。',g:1},
+     {w:'t',t:'同じ手でも、親なら1.5倍の1500点になる。',s:'おなじ手でも、おやなら、いってんごばいの、せんごひゃくてんに、なる。',g:2},
+     {w:'p',t:'やっぱり親がいい！',s:'やっぱり、おやがいい！',g:3,m:'jump'}]},
+ {v:`<table class="lim" data-g="1"><tr><th>翻</th><th>名前</th><th>子</th><th>親</th></tr><tr><td>5翻</td><td>${RB('満貫')}</td><td>8000</td><td>12000</td></tr><tr><td>6〜7翻</td><td>${RB('跳満')}</td><td>12000</td><td>18000</td></tr><tr><td>8〜10翻</td><td>${RB('倍満')}</td><td>16000</td><td>24000</td></tr><tr><td>11〜12翻</td><td>${RB('三倍満')}</td><td>24000</td><td>36000</td></tr><tr class="ym" data-g="3"><td>—</td><td>${RB('役満')}</td><td>32000</td><td>48000</td></tr></table>`,
+  L:[{w:'t',t:'翻がふえると点数も上がるけど、5翻からは「満貫」という区切りになる。',s:'ハンがふえると、点数もあがるけど、ごはんからは、マンガンという、区切りになる。',g:1},
+     {w:'t',t:'子の満貫は8000点。そこから跳満、倍満……と上がっていくよ。',s:'この、マンガンは、はっせんてん。そこから、ハネマン、バイマン、と、あがっていくよ。'},
+     {w:'p',t:'いちばん上の役満は32000点！ 国士無双で、ご先祖さまといっしょにアガるぞ！',s:'いちばん上の、ヤクマンは、さんまんにせんてん！コクシムソウで、ごせんぞさまと、いっしょに、アガるぞ！',g:3,fx:'ding',m:'jump'}]},
+ {v:`<table class="lim" data-g="1"><tr><th>子のロン</th><th>1翻</th><th>2翻</th><th>3翻</th></tr><tr><td>30符</td><td>1000</td><td>2000</td><td>3900</td></tr><tr><td>40符</td><td>1300</td><td>2600</td><td>5200</td></tr></table><div class="lab" data-g="2">「点数ドリル」で 練習できるよ</div>`,
+  L:[{w:'t',t:'点数の計算は少しむずかしい。はじめは、点数表を見ればOK。',s:'点数の、計算は、すこし、むずかしい。はじめは、点数表を、見れば、オーケー。',g:1},
+     {w:'t',t:'点数ドリルで練習すると、だんだん覚えられるよ。',s:'点数ドリルで、練習すると、だんだん、おぼえられるよ。',g:2}]},
+ {quiz:{q:'親の点数は、子の 何倍？',show:'',opts:['1.5倍','2倍','3倍'],ans:0,
+   ok:{w:'t',t:'正解！ 親は子の1.5倍だね。',s:'せいかい！おやは、この、いってんごばいだね。'},
+   ng:{w:'t',t:'おしい！ 親は子の1.5倍。1000点の手なら1500点だよ。',s:'おしい！おやは、この、いってんごばい。せんてんの手なら、せんごひゃくてんだよ。'}}},
+ {quiz:{q:'子が 満貫でロン。何点？',show:'',opts:['8000点','12000点','32000点'],ans:0,
+   ok:{w:'p',t:'子の満貫は8000点！',s:'この、マンガンは、はっせんてん！',m:'jump'},
+   ng:{w:'t',t:'おしい！ 子の満貫は8000点。12000点は親の満貫だよ。',s:'おしい！この、マンガンは、はっせんてん。いちまんにせんてんは、おやの、マンガンだよ。'}}},
+ {v:`<div class="ttl" data-g="1">全5話 おしまい</div><div class="sub" data-g="2">ドリルで練習して、実際に打ってみよう！</div>`,
+  L:[{w:'p',t:'第5話まで、ぜんぶ見たよ！',s:'だいごわまで、ぜんぶ見たよ！',g:1,fx:'ding',m:'jump'},
+     {w:'t',t:'おつかれさま。あとは、役ドリルや点数ドリルで練習して、実際に打ってみよう。',s:'おつかれさま。あとは、役ドリルや、点数ドリルで、練習して、じっさいに、打ってみよう。',g:2},
+     {w:'p',t:'ロン！って言えるように、がんばる！ またね〜！',s:'ロン！って、言えるように、がんばる！またねー！',m:'jump'}]},
+];
+const EP=[{t:'牌の種類',S:EP1},{t:'アガリの形',S:EP2},{t:'ゲームの流れ',S:EP3},{t:'役がないとアガれない',S:EP4},{t:'点数のしくみ',S:EP5}];
+let ep=0,S=EP[0].S;
+
+const plain=l=>l.s||l.t.replace(/<rt>.*?<\/rt>/g,'').replace(/<[^>]+>/g,'');
+const QINTRO={w:'t',t:'ここでクイズ！ 答えを選んでね。',s:'ここでクイズ！こたえを、えらんでね。',a:'voice/quiz.wav'};
+EP.forEach((E,e)=>E.S.forEach((sc,i)=>{const p=`voice/${e+1}_${i}`;if(sc.quiz){sc.quiz.ok.a=p+'_ok.wav';sc.quiz.ng.a=p+'_ng.wav'}else sc.L.forEach((l,j)=>l.a=`${p}_${j}.wav`)}));
+/* ---------- 音 ---------- */
+const $=id=>document.getElementById(id);
+let ac=null,sfxOn=true;
+function tone(f,d,type='sine',v=.15,when=0,f2){if(!sfxOn||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+const SFX={pop:(w=0)=>tone(660,.12,'sine',.12,w,990),ding:()=>{tone(880,.5,'triangle',.18);tone(1320,.6,'triangle',.12,.12)},buzz:()=>tone(160,.35,'square',.08),
+  whoosh:()=>tone(300,.35,'sawtooth',.04,0,1200),tick:w=>tone(1200,.04,'square',.03,w),boing:()=>tone(220,.3,'sine',.15,0,520)};
+
+/* ---------- 再生のしくみ ---------- */
+let noFiles=false,si=0,li=-1,playing=false,voiceOn=true,slow=false,timers=[],token=0,voices=[],quizWait=false;
+const synth=window.speechSynthesis;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+let vT=null,vP=null; // 先生の声・ピヨの声
+function pickVoice(){if(!synth)return;voices=synth.getVoices().filter(v=>/^ja/i.test(v.lang));
+  // 自然な声（Edge の「Natural」、Chrome の「Google」）を先に使う。先生は男性の声、ピヨは女性の声を選ぶ
+  const nat=v=>/Natural|Online|Google/i.test(v.name),male=v=>/Keita|Daichi|Naoki|Ichiro|Otoya|Hattori/i.test(v.name),female=v=>/Nanami|Aoi|Mayu|Shiori|Haruka|Ayumi|Sayaka|Kyoko|Google/i.test(v.name);
+  const rank=(v,want)=>(nat(v)?10:0)+(want(v)?5:0);
+  vT=[...voices].sort((a,b)=>rank(b,male)-rank(a,male))[0]||null;
+  vP=[...voices].sort((a,b)=>rank(b,female)-rank(a,female))[0]||null;
+  if(noFiles)$('vnote').textContent=!synth?'このブラウザは読み上げに対応していません。字幕だけで進みます。':!voices.length?'日本語の声が見つかりませんでした。字幕だけで進みます。':
+    `使っている声: 先生＝${vT.name}、ピヨ＝${vP.name}`+(voices.some(nat)?'':'（Microsoft Edge で開くと、より自然な声が使えます）')}
+if(synth){pickVoice();synth.addEventListener?.('voiceschanged',pickVoice)}
+$('chT').innerHTML=OWL;$('chP').innerHTML=PIYO;
+function drawProg(){$('prog').innerHTML=S.map((s,i)=>`<button class="${s.quiz?'q ':''}${i<si?'done':i===si?'now':''}" data-i="${i}" aria-label="${s.quiz?'クイズ':'場面'+(i+1)}"></button>`).join('');$('cnt').textContent=`${si+1} / ${S.length}`}
+function quizHTML(q){return `<div class="quiz"><div class="q" data-g="1">${q.q}</div><div data-g="1">${q.show}</div><div class="opts" data-g="1">${q.opts.map((o,i)=>`<button data-a="${i}">${rb(o)}</button>`).join('')}</div></div>`}
+// 説明の絵が枠からはみ出すときは縮める。全画面で余裕があるときは少し大きくする
+let fitRO=null;
+function fitStage(){const st=$('stage'),f=st.firstElementChild;if(!f||!f.classList.contains('fit'))return;
+  f.style.transform='';const cs=getComputedStyle(st);
+  const aw=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const c of f.querySelectorAll('*')){const q=c.getBoundingClientRect();if(q.width&&q.height){l=Math.min(l,q.left);r=Math.max(r,q.right);t=Math.min(t,q.top);b=Math.max(b,q.bottom)}}
+  const fr=f.getBoundingClientRect();t=Math.min(t,fr.top);b=Math.max(b,fr.bottom);
+  const w=r>l?r-l:aw,h=b-t;if(!h||ah<=0)return;
+  // 中心からはみ出す量も考える（縮めるのは中心から）
+  const cx=fr.left+fr.width/2,cy=fr.top+fr.height/2,hw=Math.max(cx-l,r-cx,w/2),hh=Math.max(cy-t,b-cy,h/2);
+  const k=Math.min($('screen').classList.contains('big')?2.2:1,ah/2/hh*.98,aw/2/hw*.98);
+  if(Math.abs(k-1)>.01)f.style.transform=`scale(${k.toFixed(3)})`;
+  if(!fitRO)fitRO=new ResizeObserver(()=>fitStage());
+  if(fitRO.el!==f){fitRO.disconnect();fitRO.el=f;fitRO.observe(f)}}
+function showScene(i){si=i;li=-1;quizWait=false;const sc=S[i];$('stage').innerHTML='<div class="fit">'+(sc.quiz?quizHTML(sc.quiz):sc.v)+'</div>';fitStage();$('bub').innerHTML='';setActive(null);drawProg()}
+function reveal(g){$('stage').querySelectorAll('[data-g]').forEach(e=>{if(+e.dataset.g<=g)e.classList.add('on')})}
+function setActive(w,talking){for(const [id,k] of [['chT','t'],['chP','p']]){const c=$(id);c.classList.toggle('idle',w!==k&&w!=null);c.classList.toggle('talk',w===k&&!!talking)}}
+function mood(w,m){const c=$(w==='t'?'chT':'chP');c.classList.remove('jump','shock');void c.offsetWidth;c.classList.add(m);c.querySelector('.emo').textContent=m==='shock'?'!?':'♪';later(()=>c.classList.remove(m),1000)}
+function stopAll(){token++;timers.forEach(clearTimeout);timers=[];if(synth)synth.cancel();if(au){au.pause();au=null}setActive(null)}
+function fx(name){
+  if(!name)return;const [n,arg]=name.split(':');
+  if(n==='deal'){const k=$('stage').querySelectorAll('.t[data-g]').length;for(let i=0;i<k;i++)SFX.pop(i*.08)}
+  else if(n==='pop3'){for(let i=0;i<3;i++)SFX.pop(i*.09)}
+  else if(SFX[n]&&n!=='pop'&&n!=='tick')SFX[n]();
+  else if(n==='count'){const el=$('stage').querySelector('[data-count]'),to=+el.dataset.count,steps=34;for(let i=1;i<=steps;i++)later(()=>{el.textContent=Math.round(to*i/steps);SFX.tick(0);if(i===steps)SFX.ding()},i*45)}
+  else if(n==='wig'){const el=$('stage').querySelector(`.t[data-t="${arg}"]`);if(el){el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')}SFX.boing()}
+  else if(n==='chant'){$('stage').querySelectorAll('#chant .t, .ch-i').forEach((el,i)=>later(()=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');SFX.pop()},i*(slow?560:430)+150))}
+}
+let au=null;
+function say(line,done){
+  const my=++token,text=plain(line);
+  setActive(line.w,true);
+  const finish=()=>{if(my!==token)return;token++;if(au){au.pause();au=null}setActive(line.w,false);later(done,slow?650:380)};
+  if(voiceOn&&line.a&&!noFiles){ // VOICEVOX で作った声
+    au=new Audio(line.a);au.playbackRate=slow?.85:1;au.onended=finish;
+    au.onerror=()=>{noFiles=true;pickVoice();if(my===token){au=null;say(line,done)}};
+    au.play().catch(()=>{});later(finish,6000+text.length*400);return}
+  if(!voiceOn||!synth||!voices.length){later(finish,700+text.length*(slow?190:135));return}
+  const u=new SpeechSynthesisUtterance(text),v=line.w==='p'?vP:vT,same=vP===vT;
+  u.voice=v;u.lang=v.lang;u.rate=(slow?.85:1)*(line.w==='p'?1.1:1);u.pitch=line.w==='p'?(same?1.45:1.15):(same?.8:.95); // 高さを変えすぎると機械っぽくなるので、声が2つあるときは少しだけ
+  u.onend=finish;u.onerror=finish;synth.speak(u);
+  later(finish,4500+text.length*450); // 読み上げが止まっても先へ進む
+}
+function showLine(line){
+  $('bub').className='bub w'+line.w;$('bub').innerHTML=`<span class="who">${line.w==='t'?'フクロウ先生':'ピヨ'}</span><span>${line.t}</span>`;
+  if(line.g)reveal(line.g);fx(line.fx);if(line.m)mood(line.w,line.m);
+}
+function step(){
+  if(!playing)return;
+  const sc=S[si];
+  if(sc.quiz){
+    if(li<0){li=0;reveal(1);SFX.ding();showLine(QINTRO);quizWait=true;say(QINTRO,()=>{});return}
+    if(quizWait)return;
+    if(li===1){li=2;later(()=>{if(playing)next()},600);return}
+    return;
+  }
+  li++;
+  if(li>=sc.L.length){if(si<S.length-1)later(()=>{if(playing){showScene(si+1);step()}},500);else{playing=false;$('play').textContent='↺ もう一回';setActive(null);later(()=>showEnd(),1200)}return}
+  const line=sc.L[li];showLine(line);say(line,step);
+}
+function next(){showScene(si+1);step()}
+$('stage').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||!quizWait)return;
+  const q=S[si].quiz,a=+b.dataset.a,ok=a===q.ans;quizWait=false;stopAll();
+  $('stage').querySelectorAll('[data-a]').forEach(x=>{x.disabled=true;if(+x.dataset.a===q.ans)x.classList.add('ok');else if(x===b)x.classList.add('ng')});
+  $('stage').insertAdjacentHTML('beforeend',`<div class="maru${ok?'':' batsu'}">${ok?'○':'×'}</div>`);
+  ok?SFX.ding():SFX.buzz();
+  const line=ok?q.ok:q.ng;if(!playing){playing=true;$('play').textContent='❚❚ 一時停止'}
+  li=1;later(()=>{showLine(line);if(!ok)mood('p','shock');say(line,step)},500);
+});
+function play(){
+  if(si===S.length-1&&li>=S[si].L.length)showScene(0);
+  playing=true;$('play').textContent='❚❚ 一時停止';
+  if(S[si].quiz){if(li<0)step();else if(li>=1)step();return}
+  if(li>=0)li--;step();
+}
+function pause(){playing=false;stopAll();$('play').textContent='▶ 再生'}
+$('play').addEventListener('click',()=>playing?pause():play());
+/* ---------- 3Dオープニング（約6秒）: 牌が落ちて並ぶ → ピヨが跳ねてくる・先生が飛んでくる → 牌が回ってタイトル ----------
+   モデルは op3d.json（Blender で作った glb を glTF の JSON にしたもの。Claude のページは .glb を置けないため）。three.js は必要になったときだけ読みこむ。読めなければオープニングなしで本編へ */
+const OPT=[[0,9,18,27,33],[0,1,2,33,33],[27,28,29,30,31],[33,33,33,31,32],[34,35,36,22,13]];
+let T3=null;
+async function load3d(){
+  if(T3)return T3;
+  const THREE=await import('three');
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  // op3d.json = {"glb":"base64"}。data: の読みこみはページの決まりで止められることがあるので、自分でバイトに戻して渡す
+  const res=await fetch('op3d.json');if(!res.ok)throw new Error('モデルのファイル '+res.status);
+  const bin=Uint8Array.from(atob((await res.json()).glb),c=>c.charCodeAt(0));
+  const g=await new GLTFLoader().parseAsync(bin.buffer,'');
+  await document.fonts.load('80px "Zen Antique"','一二三四五六七八九萬東南西北發中').catch(()=>{});
+  return T3={THREE,g};
+}
+async function faceTex(THREE,t){
+  const W=200,H=270,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#f6f2e6';x.fillRect(0,0,W,H);const k=W/40;
+  const b=bt(t),red=t>=34;
+  if(b<9){x.textAlign='center';x.fillStyle=red?R:'#1b1b1b';x.font=`${19*k}px "Zen Antique",serif`;x.fillText(KN[b],20*k,23*k);
+    x.fillStyle=R;x.font=`${20*k}px "Zen Antique",serif`;x.fillText('萬',20*k,47*k)}
+  else if(b>=27){if(b!==31){x.textAlign='center';x.fillStyle=b===32?G:b===33?R:'#1b1b1b';x.font=`${25*k}px "Zen Antique",serif`;x.fillText(HN[b-27],20*k,37*k)}}
+  else{const svg=face(t).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" ');
+    const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    try{await im.decode();x.drawImage(im,0,0,W,H)}catch(e){}}
+  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;return tx;
+}
+function opening(e){
+  return new Promise(done=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+    const scr=$('screen'),ov=document.createElement('div');ov.className='op3d';
+    ov.innerHTML=`<div class="op-load">じゅんび中…</div><div class="op-ttl"><small>フクロウ先生のピヨでもわかる麻雀</small><b>第${e+1}話</b><span>${EP[e].t}</span></div><button class="op-skip">とばす ▶▶</button>`;
+    scr.appendChild(ov);
+    let fin=false,raf=0,ren=null;
+    const end=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);ov.classList.add('out');
+      setTimeout(()=>{if(ren){ren.dispose();ren.forceContextLoss()}ov.remove();done()},380)};
+    ov.querySelector('.op-skip').onclick=end;
+    const fail=msg=>{if(fin)return;const l=ov.querySelector('.op-load');if(l)l.textContent='3Dを出せませんでした（'+msg+'）';setTimeout(end,1800)};
+    const giveUp=setTimeout(()=>fail('時間切れ'),12000); // 読みこみに時間がかかりすぎたら本編へ
+    load3d().then(async({THREE,g})=>{
+      if(fin)return;clearTimeout(giveUp);
+      const sc=new THREE.Scene();
+      ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+      ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+      ov.prepend(ren.domElement);ov.querySelector('.op-load').remove();
+      const cam=new THREE.PerspectiveCamera(32,1,.1,100);
+      sc.add(new THREE.HemisphereLight('#ffffff','#2a5a40',1.7));
+      const sun=new THREE.DirectionalLight('#fff4e0',2.4);sun.position.set(-3,7,5);sun.castShadow=true;
+      sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
+      Object.assign(sun.shadow.camera,{left:-6,right:6,top:5,bottom:-3});sc.add(sun);
+      const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.3}));
+      fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+      const src=n=>g.scene.getObjectByName(n);
+      const prep=o=>{o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(o);return o};
+      // 牌5枚（顔は動画の牌と同じ絵）
+      const ids=OPT[e]||OPT[0],tl=[];
+      for(let i=0;i<5;i++){
+        const o=src('tile').clone(true);
+        const f=new THREE.Mesh(new THREE.PlaneGeometry(.6,.84),new THREE.MeshStandardMaterial({map:await faceTex(THREE,ids[i]),roughness:.3}));
+        f.position.set(0,.49,.2515);o.add(f);prep(o);o.position.set((i-2)*.82,6,0);tl.push(o);
+      }
+      const py=prep(src('piyo').clone(true)),ow=prep(src('owl').clone(true));
+      py.scale.setScalar(.82);ow.scale.setScalar(.9);
+      const part=(o,n)=>o.getObjectByName(n);
+      const P={wL:part(py,'piyo_wL'),wR:part(py,'piyo_wR'),l:[part(py,'piyo_lidL'),part(py,'piyo_lidR')]};
+      const O={wL:part(ow,'owl_wL'),wR:part(ow,'owl_wR'),l:[part(ow,'owl_lidL'),part(ow,'owl_lidR')]};
+      const fit=()=>{const w=scr.clientWidth,h=scr.clientHeight;ren.setSize(w,h);cam.aspect=w/h;
+        const d=9.4*Math.max(1,1.55/cam.aspect);cam.userData.d=d;cam.updateProjectionMatrix()};
+      fit();const ro=new ResizeObserver(fit);ro.observe(scr);
+      const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ph=(t,a,d)=>cl((t-a)/d),eo=p=>1-(1-p)**3,eio=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
+      const blink=(L,t,a)=>{const p=ph(t,a,.16),s=p>0&&p<1?Math.max(.15,Math.sin(Math.PI*p)):.001;L.forEach(l=>{if(s<.01)l.scale.setScalar(.001);else l.scale.set(1,s,1)})};
+      const once={};const sfx=(k,f)=>{if(!once[k]){once[k]=1;f()}};
+      const t0=performance.now();
+      const step=()=>{
+        const t=window.__opT!=null?window.__opT:(performance.now()-t0)/1000; // __opT はテスト用（その時刻の絵で止める）
+        // 牌: 順番に落ちて、はずむ
+        tl.forEach((o,i)=>{const a=.25+.17*i,p=ph(t,a,.42);
+          let y=6*(1-p*p),rx=-1.3*(1-p);
+          if(p>=1){sfx('d'+i,()=>SFX.pop());const q=ph(t,a+.42,.26);y=Math.sin(Math.PI*q)*.22*(1-q)}
+          // タイトルのとき、順番にくるっと回る
+          const w=ph(t,2.55+.09*i,.55);if(w>0&&w<1)y+=Math.sin(Math.PI*w)*.55;
+          o.visible=y<3.6;o.position.y=y;o.rotation.set(rx,Math.PI*2*eio(w),0)});
+        // ピヨ: 右から2回はねて来る → タイトルで大ジャンプ
+        {let x=2.95,y=0,sq=1;const hp=ph(t,1.25,1.0);
+          if(hp<1){const k=Math.min(1,Math.floor(hp*2)),q=hp*2-k;x=6.2-3.25*((k+q)/2);y=Math.sin(Math.PI*q)*.7;sq=q<.12||q>.9?.86:1.06;
+            if(q>.9)sfx('ph'+k,()=>SFX.pop(0))}
+          const j=ph(t,2.75,.6);if(j>0&&j<1){y=Math.sin(Math.PI*j)*1.1;sq=j<.1||j>.92?.84:1.1}
+          if(t>2.75)sfx('pj',()=>SFX.boing());
+          py.visible=t>1.2;py.position.set(x,y,.35);py.scale.set(.82/Math.sqrt(sq),.82*sq,.82/Math.sqrt(sq));py.rotation.y=-.45;
+          const fl=(hp>0&&hp<1)||(j>0&&j<1)?Math.sin(t*30)*.5:0;P.wL.rotation.z=-fl;P.wR.rotation.z=fl;blink(P.l,t,4.1)}
+        // フクロウ先生: 左上から羽ばたいて着地 → うなずく
+        {const p=eo(ph(t,1.1,1.45));const x=-6.4+3.45*p,y=4.2*(1-p)*(1-p);
+          ow.visible=t>1.05;ow.position.set(x,y,.35);ow.rotation.y=.45;ow.rotation.z=(1-p)*.25;
+          const fly=p<1?Math.sin(t*20)*.9:0;O.wL.rotation.z=-fly-(p<1?.4:0);O.wR.rotation.z=fly+(p<1?.4:0);
+          if(p>=1)sfx('ol',()=>SFX.pop(0));
+          const n=ph(t,3.0,.5);ow.rotation.x=Math.sin(Math.PI*n)*.28;blink(O.l,t,4.4)}
+        // タイトル
+        if(t>2.55){sfx('tt',()=>{ov.classList.add('show');SFX.ding()})}
+        // カメラ: ゆっくり寄る
+        const d=cam.userData.d*(1.12-.12*eo(ph(t,0,5.6)));
+        cam.position.set(0,3.1*d/9.4,d);cam.lookAt(0,1.55,0);
+        ren.render(sc,cam);
+        if(t>5.9){ro.disconnect();end();return}
+        raf=requestAnimationFrame(step)};
+      step();
+    }).catch(err=>{console.warn('3Dオープニングを出せませんでした',err);clearTimeout(giveUp);fail(String(err&&err.message||err).slice(0,80))});
+  });
+}
+
+function startCard(){const o=$('start');o.style.display='';o.innerHTML=`<div><div class="ttl">第${ep+1}話　${EP[ep].t}</div><div class="sub">およそ3〜4分・クイズが${S.filter(x=>x.quiz).length}問あります</div><button id="go">▶ はじめる</button><p>音が出ます。音量に気をつけてください。</p></div>`}
+function markDone(){try{const d=JSON.parse(localStorage.getItem('rulevideo1')||'{}');d.done=[...new Set([...(d.done||[]),ep])];localStorage.setItem('rulevideo1',JSON.stringify(d))}catch(e){}}
+const doneSet=()=>{try{return new Set(JSON.parse(localStorage.getItem('rulevideo1')||'{}').done||[])}catch(e){return new Set()}};
+function showEnd(){markDone();drawEps();const o=$('start');o.style.display='';o.innerHTML=`<div><div class="ttl">第${ep+1}話 おしまい</div><div class="row2"><button class="ghost" id="again">↺ もう一回</button>${ep<EP.length-1?`<button id="nextEp">第${ep+2}話へ ▶</button>`:''}</div></div>`}
+function drawEps(){const d=doneSet();$('eps').innerHTML=EP.map((E,i)=>`<button data-e="${i}" aria-current="${i===ep}"><small>第${i+1}話${d.has(i)?'　✓ 見た':''}</small>${E.t}</button>`).join('')}
+function loadEp(e,auto){pause();ep=e;S=EP[e].S;drawEps();showScene(0);if(auto){$('start').style.display='none';play()}else startCard()}
+const audioOn=()=>{if(!ac)try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}};
+$('start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioOn();
+  if(b.id==='go'){$('start').style.display='none';showScene(0);opening(ep).then(play)}
+  else if(b.id==='again')loadEp(ep,true);
+  else if(b.id==='nextEp'){loadEp(ep+1);$('start').style.display='none';opening(ep).then(play)}});
+$('eps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){loadEp(+b.dataset.e);document.getElementById('screen').scrollIntoView({behavior:'smooth',block:'start'})}});
+const jump=i=>{const was=playing;pause();$('start').style.display='none';showScene(Math.max(0,Math.min(S.length-1,i)));if(was)play();else{reveal(99)}};
+$('prev').addEventListener('click',()=>jump(si-1));
+$('next').addEventListener('click',()=>jump(si+1));
+$('prog').addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)});
+$('voice').addEventListener('click',e=>{voiceOn=!voiceOn;e.currentTarget.setAttribute('aria-pressed',voiceOn);e.currentTarget.textContent=voiceOn?'声あり':'声なし';if(playing&&!quizWait){pause();play()}});
+$('sfx').addEventListener('click',e=>{sfxOn=!sfxOn;e.currentTarget.setAttribute('aria-pressed',sfxOn)});
+$('speed').addEventListener('click',e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',slow)});
+// 全画面: ほんとうの全画面を頼み、だめなら（iPhone など）ページいっぱいに広げる
+const SCR=$('screen'),isBig=()=>SCR.classList.contains('big');
+function setBig(on){SCR.classList.toggle('big',on);document.body.classList.toggle('bigon',on);const b=$('full');b.textContent=on?'✕ 小さく':'⛶ 全画面';b.setAttribute('aria-pressed',on);requestAnimationFrame(fitStage)}
+// 全画面を終わらせる: 自分のページと、外側（まとめアプリ）のページの両方
+async function exitFull(){
+  try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+  try{const pd=window.parent!==window&&window.parent.document;if(pd&&pd.fullscreenElement)await pd.exitFullscreen()}catch(e){}}
+window.addEventListener('pagehide',()=>{exitFull()});
+$('full').addEventListener('click',async()=>{
+  if(isBig()){setBig(false);await exitFull();return}
+  setBig(true);
+  try{if(SCR.requestFullscreen)await SCR.requestFullscreen();else if(SCR.webkitRequestFullscreen)SCR.webkitRequestFullscreen()}catch(e){}
+  try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){if(isBig())setBig(false);exitFull()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isBig())setBig(false)});
+new ResizeObserver(()=>fitStage()).observe($('stage'));
+drawEps();showScene(0);startCard();
+// 見た目の確認用: ?shot=話,場面,セリフ（例 ?shot=0,3,1）で、その場面を止めて出す
+{const q=new URLSearchParams(location.search).get('shot');if(q){const [e,s,l]=q.split(',').map(Number);ep=e||0;S=EP[ep].S;drawEps();showScene(s||0);$('start').style.display='none';reveal(9);const ln=(S[si].L||[])[l||0];if(ln){showLine(ln);setActive(ln.w,true)}}}
+window.__test={plain,QINTRO,EP,opening,fitStage,setBig,get S(){return S},loadEp,showScene,reveal,showLine,setActive,quizHTML};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+/* ピヨでもわかる麻雀 共通の見た目（2026-12-08 第2版）
+   VOICE: 夕方の寺子屋。メニューと同じ「漆・金・朱・筆文字」で、どの授業に入っても同じ豪華さに。
+   各授業の <style> のあとに読みこみ、同じ名前の部品（.felt .t .go .verdict など）を上書きする。
+   色の名前（--felt など）も上書きするので、授業ごとの細かい部品も同じ色になる。 */
+@import url('https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Shippori+Mincho+B1:wght@600;800&display=swap');
+
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+  --felt:#11553a;--felt2:#05241a;--on:#f7eedb;--muted:#d2c3a2;--paper:#170b09;--ink:#f3e6cc;--sub:#c8b48f;--line:#5e3e24;
+  --card:#24120d;--gold:#f3d27a;--red:#e0523a;--tile:#fbf6e8;--back:#e8862a;--okc:#8fe6b4;--ngc:#ff8a6c;
+  --lq1:#2e1610;--lq2:#1b0b08;--gd1:#fbe39a;--gd2:#c99436}
+
+html{background:#120807}
+body{color:var(--ink);
+  background:radial-gradient(ellipse at 50% -20%,rgba(120,50,20,.35),transparent 60%),
+    repeating-linear-gradient(91deg,rgba(255,220,180,.014) 0 2px,transparent 2px 9px),
+    linear-gradient(180deg,#1d0d0a,#120807) fixed}
+
+/* ---- 卓（緑のフェルト）：布の毛並み＋上からの灯り＋金の縁 ---- */
+.felt{color:var(--on);
+  background:radial-gradient(ellipse at 50% 18%,rgba(255,226,170,.16),transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 40%,var(--felt),var(--felt2))}
+.band.felt,section.felt,header.felt{box-shadow:inset 0 1px 0 #f3d27a,inset 0 3px 0 #2a1206,inset 0 4px 0 #a8772c,inset 0 -1px 0 #f3d27a,inset 0 -3px 0 #2a1206,inset 0 -4px 0 #a8772c,inset 0 0 120px rgba(0,0,0,.45)}
+
+/* ---- 見出し：金の筆文字（まん中で明暗をパッと変える） ---- */
+h1{font-family:'Yuji Syuku',serif!important;font-weight:400!important;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fffbe6 0%,#f7dc84 36%,#c48e2c 49%,#8a5a14 51%,#dcb050 66%,#fff3bf 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+  filter:drop-shadow(0 2px 0 #1e0e04) drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+h1 ruby rt{color:#f3d27a;-webkit-text-fill-color:#f3d27a}
+h2,h3{color:var(--ink)}
+.lead{color:var(--muted)}
+.stat b{font-family:'Shippori Mincho B1',serif!important;font-weight:800!important;color:#ffe08a;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.stat span{color:var(--muted)}
+
+/* ---- 牌：象牙色に、クリーム色の厚み、オレンジの背中（全部の授業で同じ） ---- */
+.t,.k1{background:linear-gradient(175deg,#fff,#f4eedf 60%,#e4d9bd);
+  box-shadow:0 calc(var(--w,34px)*.07) 0 #e1d6b9,0 calc(var(--w,34px)*.15) 0 var(--back),0 calc(var(--w,34px)*.15 + 3px) 6px rgba(0,0,0,.55)}
+.k1{box-shadow:0 2px 0 #e1d6b9,0 4px 0 var(--back),0 5px 5px rgba(0,0,0,.5)}
+.t.ura,.k1.ura{background:linear-gradient(160deg,#f3a85a,#e8862a 45%,#b85f14)}
+.t svg,.k1 svg{filter:drop-shadow(0 .5px 0 rgba(255,255,255,.6))}
+
+/* ---- 場風などの丸い札 ---- */
+.wind{font-family:'Shippori Mincho B1',serif!important;font-weight:800!important;background:linear-gradient(175deg,#fff,#efe6cf);box-shadow:0 2px 0 var(--back),0 3px 6px rgba(0,0,0,.5)}
+.wind.bw{background:linear-gradient(175deg,#3a2a24,#120807);color:#ffe08a;box-shadow:0 0 0 1px #a8772c,0 3px 6px rgba(0,0,0,.5)}
+.chip b{font-family:'Shippori Mincho B1',serif!important;font-weight:800!important}
+
+/* ---- ボタン ---- */
+.go,.next,.primary{background:linear-gradient(180deg,var(--gd1),var(--gd2))!important;color:#2a1406!important;border:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #6a4410,0 8px 16px rgba(0,0,0,.45);letter-spacing:.06em;transition:transform .15s,filter .15s}
+.go:hover:not(:disabled),.next:hover,.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.go:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #6a4410}
+.skip{border-color:rgba(243,210,122,.5)!important;color:var(--ink)!important;background:rgba(0,0,0,.2)!important}
+.seg button{border-color:rgba(243,210,122,.45);color:var(--on)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--gd1),var(--gd2));color:#2a1406;border-color:#f3d27a}
+button:focus-visible{outline-color:#ffe08a}
+
+/* ---- 答えの選択肢（漆の札） ---- */
+.yk,.hn,.ch,.opt,.choice{background:linear-gradient(180deg,var(--lq1),var(--lq2))!important;border-color:#6a4a2a!important;color:var(--ink)!important;
+  box-shadow:inset 0 1px 0 rgba(255,210,150,.12),0 3px 8px rgba(0,0,0,.35)}
+.yk small,.hn small{color:var(--sub)}
+.yk[aria-pressed=true],.hn[aria-pressed=true]{border-color:#f3d27a!important;box-shadow:inset 0 0 0 1.5px #f3d27a,0 0 14px rgba(243,210,122,.35)!important}
+.yk[aria-pressed=true]::before{color:#f3d27a}
+.yk.good,.hn.good{border-color:var(--okc)!important;background:linear-gradient(180deg,#173a28,#0c2418)!important}
+.yk.bad,.hn.bad{border-color:var(--ngc)!important;background:linear-gradient(180deg,#3e1810,#230c08)!important}
+.yk.miss{border-color:#f3d27a!important;background:linear-gradient(180deg,#3a2c10,#221806)!important}
+
+/* ---- 答えのあと ---- */
+.verdict h2{font-family:'Yuji Syuku',serif!important;font-weight:400!important;font-size:clamp(36px,5vw,54px)!important;letter-spacing:.08em}
+.verdict h2.ok{background:linear-gradient(180deg,#fffbe6 0%,#f7dc84 36%,#c48e2c 49%,#8a5a14 51%,#dcb050 66%,#fff3bf 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 2px 0 #1e0e04)}
+.verdict h2.ng{color:#ff7a5c!important;text-shadow:0 2px 0 #2a0804}
+td{border-bottom-color:var(--line)!important}
+tr.sum td{border-bottom-color:#a8772c!important}
+.theme{background:linear-gradient(90deg,rgba(243,210,122,.12),rgba(243,210,122,.02))!important;border-left-color:#f3d27a!important;border-radius:0 6px 6px 0}
+.mk.miss{background:#f3d27a}
+
+/* ---- 正解・不正解のカットイン（piyo.js が出す） ---- */
+.pcut{position:fixed;inset:0;z-index:9999;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.pcut .band2{position:absolute;left:-10%;right:-10%;top:50%;height:150px;margin-top:-75px;transform:skewY(-6deg) scaleX(0);transform-origin:left;
+  background:linear-gradient(90deg,transparent,rgba(20,8,6,.86) 12%,rgba(20,8,6,.86) 88%,transparent);box-shadow:inset 0 2px 0 #a8772c,inset 0 -2px 0 #a8772c;animation:pband 1.25s cubic-bezier(.2,.8,.2,1) forwards}
+.pcut.ng .band2{background:linear-gradient(90deg,transparent,rgba(40,10,8,.86) 12%,rgba(40,10,8,.86) 88%,transparent);box-shadow:inset 0 2px 0 #8a2a1c,inset 0 -2px 0 #8a2a1c}
+@keyframes pband{0%{transform:skewY(-6deg) scaleX(0)}22%{transform:skewY(-6deg) scaleX(1)}80%{opacity:1;transform:skewY(-6deg) scaleX(1)}100%{opacity:0;transform:skewY(-6deg) scaleX(1)}}
+.pcut .rays{position:absolute;width:900px;height:900px;left:50%;top:50%;margin:-450px 0 0 -450px;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,224,138,.22) 0 4deg,transparent 4deg 14deg);-webkit-mask:radial-gradient(circle,#000 0 20%,transparent 62%);mask:radial-gradient(circle,#000 0 20%,transparent 62%);animation:prays 1.25s ease-out forwards}
+@keyframes prays{0%{opacity:0;transform:rotate(0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:rotate(25deg) scale(1.1)}}
+.pcut b{position:relative;font:400 clamp(64px,12vw,120px)/1 'Yuji Syuku',serif;letter-spacing:.12em;padding-left:.12em;
+  background:linear-gradient(180deg,#fffbe6 0%,#f7dc84 36%,#c48e2c 49%,#8a5a14 51%,#dcb050 66%,#fff3bf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #1e0e04) drop-shadow(0 0 18px rgba(255,200,90,.45));animation:ptxt 1.25s cubic-bezier(.2,.8,.2,1) forwards}
+.pcut.ng b{background:none;color:#ffb39e;-webkit-text-fill-color:#ffb39e;filter:drop-shadow(0 3px 0 #2a0804)}
+@keyframes ptxt{0%{opacity:0;transform:scale(1.8)}18%{opacity:1;transform:scale(.94)}28%{transform:scale(1.02)}34%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+.pcut i{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:10px 0 0 150px;border:4px solid #d8402e;border-radius:8px;color:#e2483a;display:grid;place-items:center;
+  font:400 34px/1.05 'Yuji Syuku',serif;font-style:normal;text-align:center;transform:rotate(-12deg) scale(2.2);opacity:0;animation:pstamp 1.25s ease-out forwards;background:rgba(255,240,225,.06)}
+@keyframes pstamp{0%,30%{opacity:0;transform:rotate(-12deg) scale(2.2)}40%{opacity:.95;transform:rotate(-12deg) scale(.95)}46%{transform:rotate(-12deg) scale(1)}84%{opacity:.95}100%{opacity:0}}
+@media(max-width:600px){.pcut i{margin-left:70px;margin-top:40px;width:70px;height:70px;font-size:26px}}
+@media(prefers-reduced-motion:reduce){.pcut{display:none}}

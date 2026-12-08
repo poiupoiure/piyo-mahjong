@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牌とアガリドリル</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/icon-180.png"><meta name="theme-color" content="#1b0b08"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="麻雀の牌の名前とアガリの形を覚える初心者向けドリル。牌の読み方クイズ、3枚がメンツかどうか、14枚がアガリの形か、テンパイの待ちを全部選ぶ、の4つの練習がある。緑の卓に象牙色の牌が並び、正解するとピヨが喜ぶ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしい先生の練習帳。まちがえても笑ってすすめる
+   IDEA: 卓の上に出された牌を見て、すぐ答える「早押し」の練習。4つの練習を切りかえる
+   PICTURE: 緑の卓に大きな牌。右下でピヨが正解・まちがいに反応する
+   COLOUR and TYPE: 卓の緑・牌の象牙色・正解は緑、まちがいは朱、強調は金。見出しは Zen Antique、ピヨの声は Zen Maru Gothic
+   LAYOUT: 上の帯にタイトル・成績・練習の切りかえ。卓に問題、その下に答えのボタンと解説 */
+:root{color-scheme:light dark;--felt:light-dark(#0f5c40,#0b3a29);--felt2:light-dark(#0b4a33,#072a1d);--on:#f4f0e3;--muted:light-dark(#c4dccd,#9fbcab);--paper:light-dark(#f7f2e4,#121f19);--ink:light-dark(#1d2a23,#e9e4d6);--sub:light-dark(#5d6b62,#a9b5ad);--line:light-dark(#ddd3bb,#2a3f33);--gold:#f2c14e;--red:#e0523a;--tile:#fbf8ef;--back:#1f7a4f;--okc:light-dark(#0f7a4f,#5fd39b);--ngc:light-dark(#b8381f,#ff7a5c);--card:light-dark(#fffdf6,#18261e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.felt{background:radial-gradient(ellipse at 50% 40%,var(--felt),var(--felt2));color:var(--on)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
+h1{font:400 clamp(30px,4.6vw,46px)/1.05 "Zen Antique",serif;margin:0}
+.lead{margin:6px 0 0;color:var(--muted);font-size:15px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font:400 28px/1.1 "Zen Antique",serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.seg button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--on);cursor:pointer;font-size:15px}
+.seg button small{font-size:12px;opacity:.8;margin-left:4px}
+.seg button[aria-pressed=true]{background:var(--on);color:#0b3a29;border-color:var(--on);font-weight:700}
+.seg.lv{margin-top:8px}.seg.lv button{min-height:38px;font-size:14px}
+.seg.lv[hidden]{display:none}
+ruby{ruby-align:center}ruby rt{font-size:.55em;font-weight:400;letter-spacing:0;white-space:nowrap}
+/* 卓（問題） */
+.table{position:relative;padding-bottom:clamp(18px,3vw,30px)}
+.ask{font:700 clamp(18px,2.4vw,22px)/1.5 "Zen Maru Gothic",sans-serif;margin:0 0 14px;padding-right:110px;min-height:2.2em}
+.ask .big{display:inline-block;font:400 clamp(34px,6vw,56px)/1.1 "Zen Antique",serif;color:var(--gold);margin-top:4px}
+.hand{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:calc(var(--w)*.06);min-height:110px;padding:10px 0 calc(var(--w)*.25);--w:min(58px,calc((100vw - 10vw - 24px)/15))}
+.hand.few{--w:min(84px,calc((100vw - 48px)/5))}
+.hand .gap{width:calc(var(--w)*.4);flex:none}
+.t{width:var(--w);aspect-ratio:40/54;border-radius:calc(var(--w)*.13);background:var(--tile);box-shadow:0 calc(var(--w)*.13) 0 var(--back),0 calc(var(--w)*.13 + 3px) 7px rgba(0,0,0,.35);position:relative;flex:none}
+.t svg{display:block;width:100%;height:100%}
+.deal .t{animation:deal .35s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*35ms)}
+@keyframes deal{from{opacity:0;transform:translateY(-24px) rotateX(70deg)}}
+svg .k{font-family:"Zen Antique",serif;text-anchor:middle;fill:#1b1b1b}
+svg .r{fill:#c3302a}
+svg .g{fill:#1f7a4f}
+.piyo{position:absolute;right:0;top:-6px;width:96px;text-align:center;pointer-events:none}
+.piyo .pc{width:78px;margin:0 auto;transform-origin:50% 100%}
+.piyo svg{display:block;width:100%;height:auto;overflow:visible}
+.piyo .emo{display:none}
+.piyo .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 4s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.pb{position:absolute;right:84px;top:4px;white-space:nowrap;background:#fffdf6;color:#1d2a23;border-radius:14px;padding:4px 12px;font:700 15px "Zen Maru Gothic",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2);opacity:0;transform:scale(.7);transform-origin:100% 50%;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.pb.on{opacity:1;transform:none}
+.jump{animation:jump .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes jump{30%{transform:translateY(-22px) scaleY(1.08)}60%{transform:translateY(0) scale(1.1,.88)}}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-5px) rotate(-6deg)}40%,80%{transform:translateX(5px) rotate(6deg)}}
+.dance{animation:dance .9s ease-in-out 2}
+@keyframes dance{25%{transform:rotate(-14deg) translateY(-10px)}75%{transform:rotate(14deg) translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.deal .t,.jump,.shake,.dance,.piyo .lid{animation:none}}
+/* 答え */
+.ans{display:grid;gap:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.op{min-height:60px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:6px 14px;font:700 clamp(17px,2vw,20px)/1.3 "Zen Maru Gothic",sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.op small{display:block;font:400 13px "Zen Kaku Gothic New",sans-serif;color:var(--sub)}
+.op .no{font:700 12px sans-serif;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.op:hover:not(:disabled){border-color:var(--okc)}
+.op .t{--w:50px}
+.opts.tiles .op{min-height:96px}
+.op[aria-pressed=true]{border-color:var(--okc);background:light-dark(#e3f3ea,#163a28);box-shadow:inset 0 0 0 2px var(--okc)}
+.op.good{border-color:var(--okc);background:light-dark(#e3f3ea,#163a28);box-shadow:inset 0 0 0 2px var(--okc)}
+.op.bad{border-color:var(--ngc);background:light-dark(#fbe4dd,#3a1d16)}
+.op.miss{border:2px dashed var(--gold);background:light-dark(#fdf3d6,#2b2614)}
+.op:disabled{cursor:default}
+.picker{display:flex;flex-wrap:wrap;gap:8px}
+.pk{border:0;background:none;padding:6px 4px 10px;border-radius:10px;cursor:pointer;position:relative}
+.pk .t{--w:48px;display:block}
+.exp p .t{--w:26px;display:inline-block;vertical-align:middle;margin:0 2px 6px}
+.pk[aria-pressed=true]{background:light-dark(#d5ecdf,#1d4a33);box-shadow:inset 0 0 0 2.5px var(--okc)}
+.pk[aria-pressed=true]::after{content:"✓";position:absolute;right:2px;top:0;font-weight:700;color:var(--okc)}
+.pk.good{background:light-dark(#d5ecdf,#1d4a33)}.pk.good::after{content:"✓";position:absolute;right:2px;top:0;font-weight:700;color:var(--okc)}
+.pk.bad{background:light-dark(#fbe4dd,#3a1d16)}.pk.bad::after{content:"✕";position:absolute;right:2px;top:0;font-weight:700;color:var(--ngc)}
+.pk.miss{box-shadow:inset 0 0 0 2.5px var(--gold)}.pk.miss::after{content:"！";position:absolute;right:2px;top:0;font-weight:700;color:var(--gold)}
+.pk:disabled{cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{font-weight:700;font-size:17px;min-height:52px;padding:0 30px;border-radius:26px;border:0;background:var(--gold);color:#2a1f00;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+.hint{font-size:14px;color:var(--sub)}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.verdict h2{font:400 clamp(28px,4vw,40px)/1.1 "Zen Antique",serif;margin:0}
+.verdict h2.ok{color:var(--okc)}.verdict h2.ng{color:var(--ngc)}
+.verdict p{margin:0;font-size:17px}
+.exp{padding:14px 18px;border-left:4px solid var(--gold);background:light-dark(#fbf3dc,#1c2a21);max-width:80ch}
+.exp p{margin:0 0 6px}.exp p:last-child{margin:0}
+.groups{display:flex;flex-wrap:wrap;gap:12px 16px;margin:8px 0 4px}
+.grp{display:flex;flex-direction:column;align-items:center;gap:4px}
+.grp .row{display:flex;gap:2px}
+.grp .t{--w:34px}
+.grp span{font-size:12px;font-weight:700;border-radius:8px;padding:0 8px;background:var(--line);color:var(--ink)}
+.grp.atama span{background:var(--gold);color:#2a1f00}
+.wl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0}
+.wl>div{display:flex;flex-direction:column;gap:4px}
+.wl b{font-size:14px}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px 30px;margin-top:8px;font-size:14px;color:var(--sub)}
+.help p{margin:0}.help b{display:block;color:var(--ink)}
+@media(max-width:600px){.stats{gap:14px}.stat b{font-size:22px}.ask{padding-right:84px}.piyo{width:76px}.piyo .pc{width:60px}.pb{right:66px;font-size:13px}.op .t{--w:42px}.pk .t{--w:40px}.grp .t{--w:28px}}
+</style>
+<link rel="stylesheet" href="../common/piyo.css"><script src="../common/tiles.js"></script><script src="../common/piyo.js" defer></script>
+</head>
+<body>
+<section class="band felt">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>牌とアガリドリル</h1>
+        <p class="lead">牌の名前と、アガリの形を覚えます。4つの練習から選んでね。</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><b id="sN">0</b><span>解いた問題</span></div>
+        <div class="stat"><b id="sR">–</b><span>正解率</span></div>
+        <div class="stat"><b id="sS">0</b><span>連続正解</span></div>
+        <div class="stat"><b id="sB">0</b><span>最高連続</span></div>
+      </div>
+    </div>
+    <div class="seg" id="modes" role="group" aria-label="練習の種類"></div>
+    <div class="seg lv" id="lvs" role="group" aria-label="むずかしさ"><button data-lv="easy">かんたん</button><button data-lv="normal">ふつう</button></div>
+  </div>
+</section>
+<section class="band felt table" style="padding-top:0">
+  <div class="wrap" style="position:relative">
+    <div class="piyo" aria-hidden="true"><div class="pb" id="pb"></div><div class="pc" id="pc"><svg viewBox="0 0 100 110"><path d="M48 12 Q52 0 60 6 Q56 10 58 16 Z" fill="#c3302a"/><ellipse cx="50" cy="66" rx="36" ry="38" fill="#2f9a62"/><ellipse cx="52" cy="78" rx="22" ry="22" fill="#bfe6c9"/>
+<path d="M16 62 Q2 76 14 90 Q22 80 24 68 Z" fill="#1f7a4f"/><path d="M84 62 Q98 76 86 90 Q78 80 76 68 Z" fill="#1f7a4f"/>
+<circle cx="38" cy="50" r="11" fill="#fff"/><circle cx="64" cy="50" r="11" fill="#fff"/><circle cx="40" cy="52" r="5.5" fill="#222"/><circle cx="62" cy="52" r="5.5" fill="#222"/><circle cx="42" cy="50" r="2" fill="#fff"/><circle cx="64" cy="50" r="2" fill="#fff"/>
+<rect class="lid" x="26" y="39" width="24" height="23" rx="11" fill="#1f7a4f"/><rect class="lid" x="52" y="39" width="24" height="23" rx="11" fill="#1f7a4f"/>
+<ellipse cx="28" cy="64" rx="6" ry="3.5" fill="#f08a8a" opacity=".7"/><ellipse cx="74" cy="64" rx="6" ry="3.5" fill="#f08a8a" opacity=".7"/>
+<path d="M43 61 L59 61 L51 68 Z" fill="#e0523a"/><path class="beak2" d="M45 67 L57 67 L51 73 Z" fill="#b83c26"/>
+<path d="M38 103 l-4 5 M44 104 v5 M58 104 v5 M64 103 l4 5" stroke="#e0523a" stroke-width="3" stroke-linecap="round"/></svg><span class="emo">!</span></div></div>
+    <p class="ask" id="ask"></p>
+    <div class="hand" id="hand"></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap ans" id="ans"></div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="wrap help">
+    <p><b>牌の名前</b>牌を見て読み方を選んだり、読み方から牌を選んだりします。数字はイー・リャン・サン・スー・ウー・ロー・チー・パー・キューと読みます。</p>
+    <p><b>メンツさがし</b>3枚が<ruby>順子<rt>シュンツ</rt></ruby>（同じ種類で数字が3つ続く）か、<ruby>刻子<rt>コーツ</rt></ruby>（同じ牌が3枚）か、どちらでもないかを答えます。</p>
+    <p><b>アガリ判定</b>14枚が「メンツ4つ＋<ruby>雀頭<rt>ジャントウ</rt></ruby>（同じ牌2枚）1つ」になっているかを答えます。<ruby>七対子<rt>チートイツ</rt></ruby>と<ruby>国士無双<rt>コクシムソウ</rt></ruby>も出ます。</p>
+    <p><b>待ち当て</b>あと1枚でアガれる13枚（テンパイ）を見て、アガれる牌を全部選びます。</p>
+  </div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KN='一二三四五六七八九',HN=['東','南','西','北','白','發','中'];
+const bt=t=>t>=34?(t-34)*9+4:t;
+const PIN=[[[20,27]],[[20,16],[20,38]],[[11,13],[20,27],[29,41]],[[13,16],[27,16],[13,38],[27,38]],[[12,14],[28,14],[20,27],[12,40],[28,40]],[[13,12],[27,12],[13,27],[27,27],[13,42],[27,42]],[[10,9],[20,14],[30,19],[13,32],[27,32],[13,44],[27,44]],[[13,9],[27,9],[13,21],[27,21],[13,33],[27,33],[13,45],[27,45]],[[10,12],[20,12],[30,12],[10,27],[20,27],[30,27],[10,42],[20,42],[30,42]]];
+const B='#2456b8',G='#1f7a4f',R='#c3302a';
+const PC=[[R],[G,B],[B,R,G],[B,G,G,B],[B,G,R,G,B],[G,G,R,R,R,R],[G,G,G,R,R,R,R],[B,B,B,B,B,B,B,B],[B,B,B,R,R,R,G,G,G]];
+const PR=[11,7.5,6.5,6.5,6,5.5,5,5,5];
+const SOU=[null,[[20,17],[20,37]],[[20,17],[13,37],[27,37]],[[13,17],[27,17],[13,37],[27,37]],[[11,17],[29,17],[20,27,1],[11,37],[29,37]],[[11,17],[20,17],[29,17],[11,37],[20,37],[29,37]],[[20,10,1],[11,27],[20,27],[29,27],[11,42],[20,42],[29,42]],[[8,17],[16,17],[24,17],[32,17],[8,37],[16,37],[24,37],[32,37]],[[11,11],[20,11,1],[29,11],[11,27],[20,27,1],[29,27],[11,43],[20,43,1],[29,43]]];
+const stick=(x,y,h,c,w=5.2)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2.4" fill="${c}"/><rect x="${x-w/2}" y="${y-.6}" width="${w}" height="1.2" fill="#fff" opacity=".75"/>`;
+const tilt=(x,y,h,c,a)=>`<g transform="rotate(${a} ${x} ${y})">${stick(x,y,h,c,4.8)}</g>`;
+const SOU8=tilt(8,15,17,G,0)+tilt(15.5,15,17,G,18)+tilt(24.5,15,17,G,-18)+tilt(32,15,17,G,0)+tilt(8,39,17,G,0)+tilt(15.5,39,17,G,-18)+tilt(24.5,39,17,G,18)+tilt(32,39,17,G,0);
+const BIRD=`<g transform="translate(4.5 2) scale(.88)"><g transform="rotate(-28 15 33)"><ellipse cx="9" cy="33" rx="8" ry="3" fill="${B}"/></g><g transform="rotate(-8 14 37)"><ellipse cx="7" cy="38" rx="8" ry="2.8" fill="${R}"/></g><g transform="rotate(12 14 40)"><ellipse cx="8" cy="43" rx="7.5" ry="2.6" fill="${G}"/></g>`+
+ `<line x1="19" y1="38" x2="17" y2="48" stroke="${R}" stroke-width="1.6" stroke-linecap="round"/><line x1="23" y1="38" x2="24" y2="48" stroke="${R}" stroke-width="1.6" stroke-linecap="round"/>`+
+ `<ellipse cx="20" cy="30" rx="8.5" ry="10" fill="${G}"/><path d="M14 27 Q20 22 26 28 Q22 36 15 34 Z" fill="#14573a"/>`+
+ `<circle cx="24" cy="15" r="5.5" fill="${G}"/><path d="M28.5 14 L34 15.5 L28.5 17.5 Z" fill="${R}"/><circle cx="25.5" cy="14" r="1.6" fill="#fff"/><circle cx="25.8" cy="14" r=".8" fill="#1b1b1b"/>`+
+ `<path d="M22 10 Q21 5 24 4 Q24 7 26 9.5 Z" fill="${R}"/><path d="M21 18 Q19 22 18 24 L24 24 Q24 21 25 19 Z" fill="${G}"/></g>`;
+function face(t){if(window.TileArt)return TileArt.svg(t,'aria-hidden="true"');
+  if(t>=34){ // 赤5: ふつうの5の絵を、全部赤にする
+    return face(bt(t)).replace(/fill="#[0-9a-fA-F]{6}"/g,`fill="${R}"`).replace(/class="k"/g,'class="k r"');
+  }
+  let s='';
+  if(t<9){s=`<text x="20" y="23" class="k" font-size="19">${KN[t]}</text><text x="20" y="47" class="k r" font-size="20">萬</text>`}
+  else if(t<18){const n=t-9,r=PR[n];PIN[n].forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${PC[n][i]}"/><circle cx="${x}" cy="${y}" r="${r*.5}" fill="none" stroke="#fff" stroke-width="1.3"/>`});if(n===0)s+=`<circle cx="20" cy="27" r="14.5" fill="none" stroke="${B}" stroke-width="1.6" stroke-dasharray="2 2"/>`}
+  else if(t<27){const n=t-18;if(n===0){s=BIRD}else if(n===7){s=SOU8}else{const h=n===6?11:n===8?12:13;SOU[n].forEach(([x,y,red])=>{s+=stick(x,y,n===6&&red?11:h,red?R:G)})}}
+  else if(t===31){s=''} // 白は真っ白（うっしーさんの希望）
+  else{s=`<text x="20" y="37" class="k${t===32?' g':t===33?' r':''}" font-size="25">${HN[t-27]}</text>`}
+  return `<svg viewBox="0 0 40 54" aria-hidden="true">${s}</svg>`;
+}
+
+
+
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],chance=p=>Math.random()<p;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const NUMR=['イー','リャン','サン','スー','ウー','ロー','チー','パー','キュー'],SUITR=['マン','ピン','ソー'],HR=['トン','ナン','シャー','ペー','ハク','ハツ','チュン'];
+const yomi=t=>{const r=t>=34;t=bt(t);return (r?'赤':'')+(t<27?NUMR[t%9]+SUITR[t/9|0]:HR[t-27])};
+const kan=t=>{const r=t>=34;t=bt(t);return (r?'赤':'')+(t<27?(t%9+1)+['萬','筒','索'][t/9|0]:HN[t-27])};
+const tile=(t,i=0)=>`<span class="t" style="--i:${i}" title="${kan(t)}">${face(t)}</span>`;
+const tiles=a=>a.map((t,i)=>tile(t,i)).join('');
+const sortT=a=>a.slice().sort((x,y)=>bt(x)-bt(y)||(x>=34)-(y>=34));
+
+/* ---------- アガリの形の判定 ---------- */
+const cnt=a=>{const c=Array(34).fill(0);a.forEach(t=>c[bt(t)]++);return c};
+function mentsu(c,i){while(i<34&&!c[i])i++;if(i>=34)return [];
+  if(c[i]>=3){c[i]-=3;const r=mentsu(c,i);c[i]+=3;if(r)return [{k:'kotsu',t:[i,i,i]},...r]}
+  if(i<27&&i%9<=6&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;const r=mentsu(c,i);c[i]++;c[i+1]++;c[i+2]++;if(r)return [{k:'shun',t:[i,i+1,i+2]},...r]}
+  return null}
+function decomp(c){for(let p=0;p<34;p++)if(c[p]>=2){c[p]-=2;const g=mentsu(c,0);c[p]+=2;if(g)return [{k:'atama',t:[p,p]},...g]}return null}
+const KOKU=[0,8,9,17,18,26,27,28,29,30,31,32,33];
+function agari(a){if(a.length!==14)return null;const c=cnt(a);if(c.some(x=>x>4))return null;
+  const d=decomp(c.slice());if(d)return {k:'normal',g:d};
+  if(c.filter(x=>x===2).length===7)return {k:'chiitoi',g:c.map((x,t)=>x===2?{k:'toitsu',t:[t,t]}:null).filter(Boolean)};
+  if(KOKU.every(t=>c[t]>=1)&&KOKU.some(t=>c[t]===2))return {k:'kokushi'};
+  return null}
+function waits(a){const c=cnt(a),w=[];for(let t=0;t<34;t++){if(c[t]>=4)continue;if(agari([...a,t]))w.push(t)}return w}
+
+/* ---------- 手を作る ---------- */
+function randAgari(lv){
+  for(let tr=0;tr<200;tr++){
+    const suits=lv==='easy'?shuffle([0,1,2]).slice(0,chance(.5)?1:2):[0,1,2];const c=Array(34).fill(0),h=[];
+    const add=t=>{c[t]++;h.push(t)};
+    for(let m=0;m<4;m++){
+      if(chance(lv==='easy'?.12:.18)){const t=27+rnd(7);add(t);add(t);add(t)}
+      else{const s=pick(suits);if(chance(.65)){const a=s*9+rnd(7);add(a);add(a+1);add(a+2)}else{const t=s*9+rnd(9);add(t);add(t);add(t)}}
+    }
+    const p=chance(.2)?27+rnd(7):pick(suits)*9+rnd(9);add(p);add(p);
+    if(c.some(x=>x>4))continue;
+    return h}
+  return null}
+function redify(h){h=h.slice();[0,1,2].forEach(s=>{const i=h.indexOf(s*9+4);if(i>=0&&chance(.3))h[i]=34+s});return h}
+function chiitoiHand(){const ts=shuffle([...Array(34).keys()]).slice(0,7);return ts.flatMap(t=>[t,t])}
+function kokushiHand(){const h=KOKU.slice();h.push(pick(KOKU));return h}
+
+/* ---------- 練習 ---------- */
+const MODES=[
+ {id:'name',t:'牌の名前',lvl:false},
+ {id:'meld',t:'メンツさがし',lvl:false},
+ {id:'agari',t:'アガリ判定',lvl:true},
+ {id:'wait',t:'待ち当て',lvl:true}];
+const KEY='paidrill1';
+let S={stats:{},mode:'name',lv:'easy'};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.stats)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=()=>S.stats[S.mode]||(S.stats[S.mode]={n:0,ok:0,streak:0,top:0});
+function drawStats(){const s=st();$('sN').textContent=s.n;$('sR').textContent=s.n?Math.round(s.ok/s.n*100)+'%':'–';$('sS').textContent=s.streak;$('sB').textContent=s.top}
+function drawSeg(){
+  $('modes').innerHTML=MODES.map(m=>`<button data-m="${m.id}" aria-pressed="${m.id===S.mode}">${m.t}</button>`).join('');
+  $('lvs').hidden=!MODES.find(m=>m.id===S.mode).lvl;
+  $('lvs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===S.lv));
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;save();drawSeg();drawStats();next()});
+$('lvs').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;S.lv=b.dataset.lv;save();drawSeg();next()});
+
+// ピヨの反応・効果音
+let AC=null;function tone(f,d,ty='sine',v=.1,w=0,f2){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let pbT=0;
+function piyo(ok,streak){
+  const pc=$('pc'),pb=$('pb');pc.className='pc';void pc.offsetWidth;
+  let msg;
+  if(ok){
+    if(streak>=10&&streak%5===0){msg=`${streak}れんぞく！ 名人みたい！`;pc.classList.add('dance');tone(523,.12,'sine',.1);tone(659,.12,'sine',.1,.12);tone(784,.12,'sine',.1,.24);tone(1047,.3,'sine',.1,.36)}
+    else if(streak>=3){msg=pick([`${streak}れんぞく！`,`${streak}れんぞく！ ピヨピヨ〜！`]);pc.classList.add(streak>=5?'dance':'jump');tone(660,.1,'sine',.1);tone(880,.18,'sine',.1,.1)}
+    else{msg=pick(['せいかい！','やったね！','すごい！','そのとおり！']);pc.classList.add('jump');tone(660,.1,'sine',.1);tone(880,.18,'sine',.1,.1)}
+  }else{msg=pick(['おしい！','ドンマイ！','つぎはできるよ！','いっしょに覚えよう']);pc.classList.add('shake');tone(220,.25,'triangle',.1)}
+  pb.textContent=msg;pb.classList.add('on');clearTimeout(pbT);pbT=setTimeout(()=>pb.classList.remove('on'),2200);
+}
+
+let Q=null,answered=false;
+const grpHTML=g=>`<div class="groups">${g.map(x=>`<div class="grp ${x.k}"><div class="row">${x.t.map(t=>tile(t)).join('')}</div><span>${{atama:'雀頭',kotsu:'刻子',shun:'順子',toitsu:'トイツ'}[x.k]}</span></div>`).join('')}</div>`;
+function showHand(a,few,gapAt){$('hand').className='hand deal'+(few?' few':'');$('hand').innerHTML=a.map((t,i)=>(gapAt===i?'<span class="gap"></span>':'')+tile(t,i)).join('')}
+
+/* --- 1 牌の名前 --- */
+function genName(){
+  let t=rnd(34);if(chance(.08))t=34+rnd(3);
+  const b=bt(t),cand=new Set();
+  if(b<27){const n=b%9,s=b/9|0;[0,1,2].forEach(x=>{if(x!==s)cand.add(x*9+n)});[n-1,n+1,n+2].forEach(m=>{if(m>=0&&m<9)cand.add(s*9+m)})}
+  else{for(let i=27;i<34;i++)if(i!==b)cand.add(i)}
+  cand.delete(b);let ds=shuffle([...cand]).slice(0,3);
+  if(t>=34)ds=[b,...ds.slice(0,2)]; // 赤5のときは、ふつうの5もまぜる
+  const opts=shuffle([t,...ds]);
+  return {kind:chance(.5)?'t2n':'n2t',t,opts};
+}
+function drawName(){
+  if(Q.kind==='t2n'){$('ask').innerHTML='この牌の読み方は？';showHand([Q.t],true);
+    $('ans').innerHTML=`<div class="opts" id="opts">${Q.opts.map((t,i)=>`<button class="op" data-i="${i}"><span class="no">${i+1}</span><span>${yomi(t)}</span></button>`).join('')}</div><p class="hint">数字の読み方: イー・リャン・サン・スー・ウー・ロー・チー・パー・キュー。マン＝萬子、ピン＝筒子、ソー＝索子。</p>`}
+  else{$('ask').innerHTML=`「<span class="big">${yomi(Q.t)}</span>」はどれ？`;$('hand').className='hand';$('hand').innerHTML='';
+    $('ans').innerHTML=`<div class="opts tiles" id="opts">${Q.opts.map((t,i)=>`<button class="op" data-i="${i}" aria-label="${i+1}番"><span class="no">${i+1}</span>${tile(t)}</button>`).join('')}</div>`}
+}
+function judgeName(i){const ok=Q.opts[i]===Q.t;
+  $('opts').querySelectorAll('.op').forEach((b,j)=>{b.disabled=true;if(Q.opts[j]===Q.t)b.classList.add('good');else if(j===i)b.classList.add('bad')});
+  const wrong=Q.opts[i];
+  let e=`<p>${tile(Q.t)}　は <b>${yomi(Q.t)}</b>（${kan(Q.t)}）。</p>`;
+  if(!ok)e+=`<p>選んだのは ${kan(wrong)}（${yomi(wrong)}）。</p>`;
+  if(Q.t>=34)e+='<p>赤い5は「赤ドラ」。持っているだけで1翻ふえる、うれしい牌だよ。</p>';
+  else if(bt(Q.t)===18)e+='<p>イーソーは鳥の絵。ピヨのご先祖さまだよ。</p>';
+  else if(bt(Q.t)===31)e+='<p>ハクは何も書いていない真っ白な牌。</p>';
+  return {ok,exp:e}}
+
+/* --- 2 メンツさがし --- */
+function genMeld(){
+  const r=Math.random();let a,ans,why;
+  const s=rnd(3);
+  if(r<.33){const n=rnd(7);a=[s*9+n,s*9+n+1,s*9+n+2];ans='shun';why='同じ種類で、数字が3つ続いているので順子。'}
+  else if(r<.6){const t=chance(.25)?27+rnd(7):s*9+rnd(9);a=[t,t,t];ans='kotsu';why='同じ牌が3枚なので刻子。'+(t>=27?'字牌は刻子にしかならないよ。':'')}
+  else{ans='none';const k=rnd(5);
+    if(k===0){const n=rnd(6);a=[s*9+n,s*9+n+1,s*9+n+3];why='数字がとんでいる（続いていない）ので、どちらでもない。'}
+    else if(k===1){const n=rnd(7),ss=shuffle([0,1,2]);a=[ss[0]*9+n,ss[1]*9+n+1,ss[2]*9+n+2];why='数字は続いているけど、種類（萬子・筒子・索子）がちがうので順子にならない。'}
+    else if(k===2){a=chance(.5)?[27,28,29]:[31,32,33];why='字牌は順子にならない。東南西や白發中でも、メンツにならないよ（同じ字牌3枚の刻子ならOK）。'}
+    else if(k===3){a=[s*9+7,s*9+8,s*9];why='9の次は1にもどらない。8・9・1は順子にならない。'}
+    else{const t=s*9+rnd(8);a=[t,t,t+1];why='2枚同じ＋1枚ちがう、はどちらでもない。'}}
+  return {a:shuffle(a),ans,why}}
+function drawMeld(){$('ask').innerHTML='この3枚は？';showHand(Q.a,true);
+  const O=[['shun','順子','数字が続く'],['kotsu','刻子','同じ牌3枚'],['none','どちらでもない','メンツじゃない']];Q.O=O;
+  $('ans').innerHTML=`<div class="opts" id="opts">${O.map((o,i)=>`<button class="op" data-i="${i}"><span class="no">${i+1}</span><span>${o[1]}<small>${o[2]}</small></span></button>`).join('')}</div>`}
+function judgeMeld(i){const ok=Q.O[i][0]===Q.ans;
+  $('opts').querySelectorAll('.op').forEach((b,j)=>{b.disabled=true;if(Q.O[j][0]===Q.ans)b.classList.add('good');else if(j===i)b.classList.add('bad')});
+  return {ok,exp:`<p>${Q.why}</p>`}}
+
+/* --- 3 アガリ判定 --- */
+function genAgari(){
+  const lv=S.lv,r=Math.random();
+  let h=randAgari(lv),special=null;
+  if(r<.1){h=chiitoiHand();special='chiitoi'}else if(r<.13&&lv!=='easy'){h=kokushiHand();special='kokushi'}
+  let yes=chance(.5);
+  if(!yes){for(let k=0;k<60;k++){const x=h.slice(),i=rnd(14);const c=cnt(x);let t;
+      if(lv==='easy'){const b=x[i];t=b<27?(b/9|0)*9+rnd(9):27+rnd(7)}else t=rnd(34);
+      if(c[t]>=4||t===x[i])continue;x[i]=t;if(!agari(x)){h=x;break}}
+    if(agari(h))yes=true}
+  return {h:sortT(redify(h)),yes}}
+function drawAgari(){$('ask').innerHTML='この14枚は、アガリの形？';showHand(Q.h);
+  $('ans').innerHTML=`<div class="opts" id="opts"><button class="op" data-i="0"><span class="no">1</span><span>アガリ！<small>メンツ4つ＋雀頭1つ など</small></span></button><button class="op" data-i="1"><span class="no">2</span><span>アガリじゃない</span></button></div><p class="hint">コツ: まず同じ牌2枚（雀頭）を1つ決めて、残りの12枚が3枚ずつのメンツに分けられるか見てみよう。</p>`}
+function judgeAgari(i){const ok=(i===0)===Q.yes;
+  $('opts').querySelectorAll('.op').forEach((b,j)=>{b.disabled=true;if((j===0)===Q.yes)b.classList.add('good');else if(j===i)b.classList.add('bad')});
+  const r=agari(Q.h);let e='';
+  if(r&&r.k==='normal')e=`<p>アガリの形。メンツ4つ＋雀頭1つに分けられるよ。</p>${grpHTML(r.g)}`;
+  else if(r&&r.k==='chiitoi')e=`<p>アガリの形。<b>七対子</b>（チートイツ）: 同じ牌2枚の組（トイツ）が7つ。</p>${grpHTML(r.g)}`;
+  else if(r&&r.k==='kokushi')e=`<p>アガリの形。<b>国士無双</b>（コクシムソウ）: 1・9・字牌の13種類が全部そろって、どれか1つが2枚。役満だよ！</p>`;
+  else{e='<p>アガリの形になっていない。メンツ4つ＋雀頭1つに分けられないよ。</p>';
+    // 1枚だけ入れかえればアガれるかを探す
+    for(let i2=0;i2<14;i2++){const rest=Q.h.filter((_,j)=>j!==i2),w=waits(rest);if(w.length){e+=`<p>たとえば ${tile(Q.h[i2])} のかわりに ${w.slice(0,3).map(t=>tile(t)).join(' ')} ${w.length>1?'のどれか':''}があれば、アガリだった。</p>`;break}}}
+  return {ok,exp:e}}
+
+/* --- 4 待ち当て --- */
+function genWait(){
+  for(let k=0;k<300;k++){
+    let h=chance(.08)?chiitoiHand():randAgari(S.lv);const i=rnd(14);const a=h.filter((_,j)=>j!==i);const w=waits(a);
+    if(!w.length)continue;if(S.lv==='easy'&&w.length>2)continue;if(S.lv!=='easy'&&w.length<2&&chance(.6))continue;
+    const hand=sortT(redify(a));
+    // 選ぶ候補: 待ち＋手牌の近くの牌
+    const c=new Set(w);hand.forEach(t=>{t=bt(t);if(t<27){for(let d=-2;d<=2;d++){const u=t+d;if(u>=0&&(u/9|0)===(t/9|0))c.add(u)}}else c.add(t)});
+    let cand=[...c].sort((x,y)=>x-y);if(cand.length>16){const keep=new Set(w);cand=shuffle(cand.filter(x=>!keep.has(x))).slice(0,16-w.length).concat(w).sort((x,y)=>x-y)}
+    return {h:hand,w,cand,sel:new Set()}}
+}
+function drawWait(){$('ask').innerHTML='あと1枚でアガリ（テンパイ）。アガれる牌を<b>全部</b>選んでね';showHand(Q.h);
+  $('ans').innerHTML=`<div class="picker" id="pick">${Q.cand.map(t=>`<button class="pk" data-t="${t}" aria-pressed="false" aria-label="${kan(t)}">${tile(t)}</button>`).join('')}</div><div class="acts"><button class="go" id="check" disabled>答え合わせ</button><span class="hint">待ちは1種類とはかぎらないよ。</span></div>`;
+  $('pick').addEventListener('click',e=>{if(answered)return;const b=e.target.closest('.pk');if(!b)return;const t=+b.dataset.t;Q.sel.has(t)?Q.sel.delete(t):Q.sel.add(t);b.setAttribute('aria-pressed',Q.sel.has(t));$('check').disabled=!Q.sel.size;tone(880,.05,'square',.03)});
+  $('check').addEventListener('click',()=>answer(-1))}
+function judgeWait(){const W=new Set(Q.w);const ok=Q.sel.size===W.size&&[...Q.sel].every(t=>W.has(t));
+  $('pick').querySelectorAll('.pk').forEach(b=>{const t=+b.dataset.t;b.disabled=true;b.setAttribute('aria-pressed','false');if(W.has(t))b.classList.add(Q.sel.has(t)?'good':'miss');else if(Q.sel.has(t))b.classList.add('bad')});
+  $('check').disabled=true;
+  let e=`<p>待ちは ${Q.w.map(t=>tile(t)+' '+kan(t)).join('、')} の <b>${Q.w.length}種類</b>。${ok?'':'（！は選びのがした待ち、✕は待ちではない牌）'}</p><div class="wl">`;
+  Q.w.forEach(t=>{const r=agari([...Q.h,t]);e+=`<div><b>${kan(t)} が来たら</b>${r&&r.g?grpHTML(r.g):r&&r.k==='kokushi'?'<p>国士無双</p>':''}</div>`});
+  return {ok,exp:e+'</div>'}}
+
+const GEN={name:[genName,drawName,judgeName],meld:[genMeld,drawMeld,judgeMeld],agari:[genAgari,drawAgari,judgeAgari],wait:[genWait,drawWait,judgeWait]};
+function next(){answered=false;Q=GEN[S.mode][0]();GEN[S.mode][1]();
+  $('opts')&&$('opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(b&&!answered)answer(+b.dataset.i)})}
+function answer(i){if(answered)return;answered=true;
+  const r=GEN[S.mode][2](i),s=st();s.n++;if(r.ok){s.ok++;s.streak++;s.top=Math.max(s.top,s.streak)}else s.streak=0;save();drawStats();piyo(r.ok,s.streak);
+  const v=document.createElement('div');v.className='ans';v.innerHTML=`<div class="verdict"><h2 class="${r.ok?'ok':'ng'}">${r.ok?'正解！':'ざんねん'}</h2><p>${r.ok?pick(['よく見てるね。','その調子！','かんぺき！']):'解説を見て、次でとりかえそう。'}</p></div><div class="exp">${r.exp}</div><div class="acts"><button class="go" id="nx">次の問題 ▶</button><span class="hint">Enter キーでも進めます</span></div>`;
+  $('ans').appendChild(v);$('nx').addEventListener('click',next);$('nx').focus({preventScroll:true});
+  if(innerWidth<700)v.scrollIntoView({behavior:'smooth',block:'nearest'})}
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(answered&&e.key==='Enter'&&document.activeElement!==$('nx')){e.preventDefault();next();return}
+  if(!answered&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`#opts .op[data-i="${+e.key-1}"]`);if(b){e.preventDefault();answer(+e.key-1)}}});
+drawSeg();drawStats();next();
+window.__test={agari,waits,cnt,genName,genMeld,genAgari,genWait,randAgari,yomi,kan,S,get Q(){return Q},answer,next};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>何切るドリル</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/icon-180.png"><meta name="theme-color" content="#1b0b08"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby drill, calm and focused
+   IDEA a real mahjong table: green felt, ivory tiles with green backs
+   PICTURE the 14-tile hand itself, drawn large as svg tiles on the felt
+   COLOUR felt green ground, ivory tiles, gold for the answer, vermilion for a miss
+   TYPE Zen Antique for title and tile kanji + Zen Kaku Gothic New
+   LAYOUT title and stats on top of the felt, hand across it, explanation on paper beneath; phone stacks */
+:root{color-scheme:light dark;--felt:light-dark(#0f5c40,#0b3a29);--felt2:light-dark(#0b4a33,#072a1d);--on:#f4f0e3;--muted:light-dark(#c4dccd,#9fbcab);--paper:light-dark(#f7f2e4,#121f19);--ink:light-dark(#1d2a23,#e9e4d6);--sub:light-dark(#5d6b62,#a9b5ad);--line:light-dark(#ddd3bb,#2a3f33);--gold:#f2c14e;--red:#e0523a;--tile:#fbf8ef;--back:#1f7a4f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.felt{background:radial-gradient(ellipse at 50% 40%,var(--felt),var(--felt2));color:var(--on)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Zen Antique",serif;letter-spacing:-.02em;margin:0}
+.lead{margin:6px 0 0;color:var(--muted);font-size:15px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font:400 30px/1.1 "Zen Antique",serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--on);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:#0b3a29;border-color:var(--on);font-weight:700}
+.seg button:focus-visible,.next:focus-visible,.t:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.table{margin-top:clamp(20px,3.5vw,40px);padding:clamp(14px,2.5vw,28px) 0 8px}
+.info{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:0 0 18px;font-size:15px;color:var(--muted)}
+.info .lv{border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:2px 12px;color:var(--on);white-space:nowrap}
+.dora{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.dora .m{width:26px}
+.hand{--w:clamp(21px,calc((100vw - 56px)/15),56px);display:flex;justify-content:center;align-items:flex-end;gap:3px;padding-top:18px;min-height:calc(var(--w)*1.35 + 18px)}
+.t{width:var(--w);aspect-ratio:40/54;padding:0;border:0;border-radius:calc(var(--w)*.13);background:var(--tile);box-shadow:0 calc(var(--w)*.13) 0 var(--back),0 calc(var(--w)*.13 + 3px) 7px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;position:relative;flex:none}
+.t svg{display:block;width:100%;height:100%}
+.t:hover{transform:translateY(-7px)}
+.t.tsumo{margin-left:calc(var(--w)*.45)}
+.t.tsumo::after{content:"ツモ";position:absolute;top:calc(100% + var(--w)*.2);left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.done .t{cursor:default}
+.done .t:hover{transform:none}
+.t.best{transform:translateY(-10px);outline:3px solid var(--gold);outline-offset:2px}
+.t.best:hover{transform:translateY(-10px)}
+.t.miss{outline:3px solid var(--red);outline-offset:2px}
+.t.dim{filter:brightness(.62)}
+.golink{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;color:var(--gold);text-decoration:none;font-size:15px;border:1px solid rgba(242,193,78,.6)}
+.golink:hover{background:rgba(242,193,78,.12)}
+.seg .golink{margin-left:auto}
+#glossList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:4px 40px;margin:0}
+#glossList .it{padding:12px 0;border-bottom:1px solid var(--line)}
+#glossList dt{font-weight:700;font-size:17px}
+#glossList dd{margin:4px 0 0}
+#glossList .mini{margin-top:8px}
+.rot{display:none;margin:0 0 14px;text-align:center;font-size:14px;color:var(--gold)}
+@media(orientation:portrait) and (max-width:700px){.rot{display:block}}
+ruby rt{font-size:.55em;font-weight:400;letter-spacing:0}
+a.yg{color:light-dark(#0f6b45,#7fd9ad);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;cursor:pointer}
+a.yg:hover{text-decoration-style:solid}
+.meld{display:flex;align-items:flex-end;gap:2px;margin-left:calc(var(--w)*.25)}
+/* 鳴いた手は横に長くなるので、せまい画面では牌を少し小さくする */
+.hand.naki{--w:clamp(17px,calc((100vw - 90px)/15.2),56px)}
+.meld.first{margin-left:calc(var(--w)*.7)}
+.meld .t{cursor:default;width:calc(var(--w)*.85)}
+.meld .t:hover{transform:none}
+/* 鳴いた面子の1枚は横向きに置く（どこから鳴いたかは考えない。いつも左の1枚） */
+.meld .t.yoko{width:calc(var(--w)*.85*54/40);aspect-ratio:54/40}
+.meld .t.yoko svg{position:absolute;left:50%;top:50%;width:74.075%;height:135%;transform:translate(-50%,-50%) rotate(-90deg)}
+.wait{color:var(--muted);text-align:center;margin:0;padding:30px 0}
+.actions{display:flex;justify-content:center;margin-top:40px;min-height:48px}
+.next{font:700 16px "Zen Kaku Gothic New",sans-serif;min-height:48px;padding:0 28px;border-radius:24px;border:0;background:var(--gold);color:#2a1f00;cursor:pointer}
+.next.skip{background:transparent;color:var(--on);border:1px solid rgba(255,255,255,.35);font-weight:400}
+svg .k{font-family:"Zen Antique",serif;text-anchor:middle;fill:#1b1b1b}
+svg .r{fill:#c3302a}
+svg .g{fill:#1f7a4f}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.verdict h2{font:400 clamp(28px,4vw,40px)/1.1 "Zen Antique",serif;margin:0}
+.verdict h2.ok{color:light-dark(#0f7a4f,#5fd39b)}
+.verdict h2.ng{color:light-dark(#b8381f,#ff7a5c)}
+.verdict p{margin:0;font-size:17px}
+.theme{margin:18px 0 0;padding:14px 18px;border-left:4px solid var(--gold);background:light-dark(#fbf3dc,#1c2a21);max-width:72ch}
+.theme b{display:block;font-size:15px}
+.theme p{margin:4px 0 0}
+.note{color:var(--sub);font-size:14px;margin:12px 0 0;max-width:68ch}
+table{width:100%;border-collapse:collapse;margin-top:22px}
+th{font-size:13px;font-weight:400;color:var(--sub);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.n{text-align:right}
+tr.top1 td{background:light-dark(#fbf0cf,#2b2614)}
+tr.you td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+.mini{display:flex;flex-wrap:wrap;gap:3px}
+.m{width:24px;aspect-ratio:40/54;background:var(--tile);border-radius:3px;box-shadow:0 2px 0 var(--back);flex:none;display:inline-block}
+.m svg{display:block;width:100%;height:100%}
+.m.lg{width:32px}
+.cnt{font-size:13px;color:var(--sub)}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 32px;margin-top:6px}
+.help p{margin:0}
+.help b{display:block}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.stats{gap:16px}.stat b{font-size:24px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 8px}.stack td::before{content:attr(data-l);color:var(--sub);font-size:13px;flex:none}.stack td.n{text-align:right}}
+@media(prefers-reduced-motion:reduce){.t{transition:none}}
+</style>
+<link rel="stylesheet" href="../common/piyo.css"><script src="../common/tiles.js"></script><script src="../common/piyo.js" defer></script>
+</head>
+<body>
+<div id="drill">
+<section class="band felt">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>何切るドリル</h1>
+        <p class="lead">定番の形をもとにした問題です。手牌から切る1枚を選んでください。</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><b id="sN">0</b><span>解いた問題</span></div>
+        <div class="stat"><b id="sR">–</b><span>正解率</span></div>
+        <div class="stat"><b id="sS">0</b><span>連続正解</span></div>
+        <div class="stat"><b id="sB">0</b><span>最高連続</span></div>
+      </div>
+    </div>
+    <div class="seg">
+      <a class="golink" href="#yougo">用語の解説 →</a>
+    </div>
+    <div class="table">
+      <p class="rot">スマホを横向きにすると、牌が大きくなって選びやすくなります。</p>
+      <div class="info" id="info"></div>
+      <div class="hand" id="hand"><p class="wait">問題を作っています…</p></div>
+      <div class="actions"><button class="next skip" id="next">この問題をとばす</button></div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap" id="panel"></div>
+</section>
+</div>
+<div id="yougo" hidden>
+<section class="band felt">
+  <div class="wrap">
+    <a class="golink" id="yBack" href="#">← 何切るドリルにもどる</a>
+    <h1 style="margin-top:18px">用語の解説</h1>
+    <p class="lead" id="yLead">何切るドリルに出てくる言葉の意味です。</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap"><dl id="glossList"></dl></div>
+</section>
+</div>
+<script>
+{
+const N=34,KN='一二三四五六七八九',HN=['東','南','西','北','白','發','中'];
+const ANS_MARGIN=60; // 期待値の差がこれ以下なら、どちらも正解（計算のブレの大きさ）
+const GOODW=5;       // 待ちの残り枚数がこれ以上なら「良い待ち」（両面・ノベタン・多面張）
+// 牌の番号: 0〜33 がふつうの牌、34・35・36 が赤5萬・赤5筒・赤5索。bt は赤5をふつうの5にもどす
+const bt=t=>t>=34?(t-34)*9+4:t;
+const name=t=>t>=34?'赤'+name(bt(t)):t<27?(t%9+1)+['萬','筒','索'][Math.floor(t/9)]:HN[t-27];
+/* ---------- フリガナ（むずかしい漢字の上に読み方。1つの文章の中では最初の1回だけ） ---------- */
+const RUBY={'向聴数':'シャンテンすう','向聴':'シャンテン','嵌張':'カンチャン','辺張':'ペンチャン','雀頭':'ジャントウ','面子':'メンツ','暗刻':'アンコ','刻子':'コーツ','順子':'ジュンツ',
+ '亜両面':'アリャンメン','両面':'リャンメン','面張':'メンチャン','二度受け':'にどうけ','萬子':'マンズ','筒子':'ピンズ','索子':'ソーズ','字牌':'ジハイ','数牌':'スーパイ','中張牌':'チュンチャンパイ',
+ '浮き牌':'うきハイ','孤立牌':'こりつハイ','有効牌':'ゆうこうハイ','安全牌':'あんぜんハイ','危険牌':'きけんハイ','表示牌':'ひょうじハイ','一気通貫':'イッキツウカン','三色':'サンショク',
+ '平和':'ピンフ','七対子':'チートイツ','国士無双':'コクシムソウ','飛び対子':'とびトイツ','対子':'トイツ','単騎':'タンキ','放銃':'ホウジュウ','期待値':'きたいち','嵌':'カン','翻':'ハン','符':'フ'};
+const RUBY_RE=new RegExp(Object.keys(RUBY).sort((a,b)=>b.length-a.length).join('|'),'g');
+const rb=s=>{const used=new Set();return s.replace(RUBY_RE,m=>{if(used.has(m))return m;used.add(m);return `<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`})};
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 上級者の期待値データ（実験08_結果.json から） ---------- */
+// 差が小さかった問題（EV1 の1筒・3筒、EV5）は 実験08b で回数を5倍にして平均した数字
+const EV1={'2p':[0.288,2742,791,'門前リーチ'],'1p':[0.314,3119,979,'門前リーチ'],'3p':[0.321,3050,979,'門前リーチ']};
+const EV2={'5s':[0.353,3201,1132,'タンヤオで鳴く'],'8s':[0.395,4962,1958,'タンヤオで鳴く'],'9s':[0.414,4719,1956,'タンヤオで鳴く']};
+const EV3={'2s':[0.565,6530,3686,'リーチ'],'5s':[0.57,6543,3729,'リーチ'],'7p':[0.379,4642,1759,'門前リーチ'],'6p':[0.363,4791,1739,'門前リーチ']};
+const EV4={'3z':[0.223,3009,671,'門前リーチ'],'5p':[0.222,2807,622,'門前リーチ'],'1s':[0.208,3954,824,'門前リーチ'],'2s':[0.195,3884,755,'門前リーチ']};
+const EV5={'3z':[0.424,6574,2787,'ホンイツ'],'5m':[0.337,6956,2341,'ホンイツ'],'4p':[0.438,6486,2841,'ホンイツ'],'5p':[0.438,6486,2841,'ホンイツ']};
+
+/* ---------- 問題の型（計算で答えを確かめた手牌） ---------- */
+const T=[
+ {lv:0,name:'孤立した字牌から切る',h:'23466m3445p678s9s1z',ex:'字牌は同じ牌をもう1枚引くまで使えません。くっつく牌がある数牌の浮き牌より先に切ります。'},
+ {lv:0,name:'浮き牌は端から切る（1・9 → 2・8 → 真ん中）',h:'234m9m567p34p99s2s6s5m',ex:'浮き牌は、くっつく牌の種類が少ないものから切ります。1・9は3種類、2・8は4種類、3〜7は5種類の牌とくっつきます。この手では 9萬 → 2索 → 6索 の順に受け入れが減ります。ただ、計算するとアガリ率の差は小さく、実戦では字牌を役牌や安全な牌として残すこともあります。'},
+ /* best: 受け入れが同じ打牌の中から、シミュレーション（10〜12巡のアガリ率・良い待ちになる割合）で選んだ正解 */
+ {lv:1,fix:1,name:'両面を残して、辺張から外す',h:'23446m12789p5688s',best:'1p2p',ex:'両面ターツは8枚で受けられる強い形なので残します。辺張（12筒）と嵌張（46萬）は受け入れがどちらも4枚ですが、外すなら辺張からです。嵌張は3萬・7萬を引くと両面に変わるのに、辺張は変わりにくいからです。計算では、辺張を外すほうが良い待ちでテンパイしやすく（48% 対 37%）、アガリ率も少し上でした（24% 対 22%）。'},
+ {lv:1,fix:1,name:'トイツが3つなら1つ外す（外すなら端のトイツ）',h:'23499m45567p3377s',best:'9m',ex:'雀頭は1つあれば足ります。トイツが3つあるときは1つが余るので、連続形を崩さずに余ったトイツを外します。受け入れはどのトイツを外しても同じですが、外すなら端の9萬のトイツからです。3索・7索のような真ん中寄りのトイツは、となりの牌を引くと良い形に変わりやすいからです。計算では、9萬を外すほうが良い待ちでテンパイしやすく（55% 対 49%）、アガリ率も少し上でした（24% 対 23%）。'},
+ {lv:0,fix:1,name:'1345689の形は辺張側の端を切る',h:'1345689m22p345p67s',ex:'端の牌のうち、辺張の受けになっている側を切ります。反対側を切ると、真ん中の牌を引いたときの受けが1つ消えてしまいます。'},
+ {lv:0,fix:1,name:'飛び対子（446688）は真ん中を切る',h:'23m446688p456s789s',ex:'446688は真ん中の牌を切ると、残った2つのトイツがどちらも雀頭や面子に使えて、受け入れがいちばん広くなります。'},
+ {lv:0,fix:1,name:'7枚連続形（1234567）を崩さない',h:'1234567m459p3678s',ex:'1234567の7枚連続形は、1・4・7の3種で受けられる形です。端の牌を切りたくなりますが、切るとこの受けが減ります。'},
+ {lv:0,fix:1,name:'亜両面（3335）と辺張の比較',h:'23445m678p3335s89s',ex:'受け入れだけで比べると、亜両面の端の1枚を外すのが最大で、辺張を払うより12枚ほど多く受けられます。ただしドラが絡むと答えが変わります（上級の問題）。'},
+ {lv:1,fix:1,name:'二度受け（3467）を残す',h:'23499m3467p55678s',ex:'受け入れ枚数は同じですが、二度受けを残すほうが、次に引いた牌で良い形になりやすくなります。'},
+ {lv:0,fix:1,name:'6677は1枚切って完全イーシャンテンにする',h:'34m123p6677p22s789s',ex:'6677を1枚切ると「667」（雀頭にも両面にもなれる形）が残り、完全イーシャンテンになります。受け入れ20枚で、どれを引いても両面以上の良い待ちでテンパイできます。ふつうの両面両面（16枚）より強く、計算では10巡のアガリ率も上でした（27% 対 24%）。'},
+ {lv:0,fix:1,name:'強いヘッドレス（雀頭なし）を作る',h:'34m67p123p678999s5s',ex:'雀頭がない1シャンテン（ヘッドレス）は、面子の中に雀頭に変われる形（999 など）があると強くなります。5索か8索を切ると、受け入れ28枚がすべて良い待ちになります。計算では、こういうヘッドレスがいちばんアガリやすい1シャンテンでした。'},
+ /* 動画から作った型（2026-12-07）: YouTube の何切る動画2本の考え方を、うっしーさんと1問ずつ確かめて型にした。
+    手牌は 色の入れかえ＋数字の反転で動画とは別の手にしてある（形は同じなので計算結果も同じ）。くわしくは 麻雀の勉強/07・08 のノート。
+    best = 正解（受け入れ・シミュレーション・役・ドラ・うっしーさんの解説で決めた）。fix:2 = 左右反転だけして、数字のずらしはしない */
+ {"lv": 1, "fix": 2, "name": "形が同じなら、タンヤオが確定する方を切る", "h": "677m45567p234788s", "best": "7s", "ex": "7索を切っても6萬を切っても、受け入れは19枚で同じです。6萬を切ると78索が残り、9索を引いてテンパイするとタンヤオがつきません。7索を切れば88索が雀頭として残り、どこから引いてもタンヤオが確定します。形が同じなら、役がつく方を選びます。"},
+ {"lv": 0, "fix": 2, "name": "トイツを2つ残して、シャンポンの受けも残す", "h": "112m78p233789s777z", "best": "2m", "ex": "2萬を切ると受け入れは20枚で、3索切り（16枚）より多くなります。33索と11萬のトイツが2つ残るので、78筒の両面が先に埋まっても、3索・1萬のシャンポン待ちでテンパイできます。233索はトイツの隣に2索がくっついた強い形です。3索を切ると、このシャンポンの受けがなくなります。"},
+ {"lv": 1, "fix": 2, "name": "赤ドラは両面を固定して使う", "h": "06699m345p123677s", "best": "6m", "ex": "7索を切っても6萬を切っても、受け入れは20枚で同じです。5萬は赤ドラなので、6萬を切って56萬の両面を固定し、赤5萬を必ず面子に使える形にします。7索を切ると566萬が残り、66萬が雀頭になると赤5萬が浮いて、切ることになるかもしれません。"},
+ {"lv": 1, "fix": 2, "name": "待ちになってほしい形を残す", "h": "122789m234p45599s", "best": "5s", "ex": "5索を切っても2萬を切っても、受け入れは16枚で同じです。ちがうのはテンパイしたときの待ちです。5索を切ると45索の両面が残り、良い待ちでテンパイできる牌が8枚。2萬を切ると、良い待ちは4枚だけです。テンパイしたときに待ちになってほしい形（両面）を残し、そうでない方を崩します。計算でも5索切りのほうが良い待ちでテンパイしやすくなりました（41% 対 22%）。"},
+ {"lv": 1, "fix": 2, "name": "6ブロックは5ブロックに（フォロー牌つきのトイツを残す）", "h": "1156m23677p24789s", "best": "24s", "ex": "面子の候補が6つあるので、1つ減らして5つにします。受け入れは4索・2索・7筒のどれを切っても28枚で同じです。7筒を切るとトイツが11萬だけになります。677筒はトイツの隣に6筒がくっついた形で、1シャンテンになったとき完全イーシャンテン（どれを引いても良い待ちになる1シャンテン）になりやすいので残します。いちばん弱い24索の嵌張を崩します。"},
+ {"lv": 2, "fix": 2, "name": "受け入れが少なくても、悪い形を残さない", "h": "2344599m67p22899s", "best": "9m", "ex": "受け入れだけなら8索・5萬・2萬切りが33枚でいちばん多いのですが、どれも悪い形が残ってしまいます。9萬を切ると受け入れは23枚に減りますが、899索（9索・8索のどちらを引いても形が決まるフォローつきの形）と、強い23445萬が残ります。計算では、9萬切りのほうが良い待ちでテンパイしやすく（40% 対 22%）、アガリ率も上でした（13% 対 11%）。"},
+ {"lv": 1, "fix": 2, "name": "6ブロックは5ブロックに（弱いペンチャンを外す）", "h": "1267m4599p123899s", "best": "12m", "ex": "面子の候補が6つあるので、5つに減らします。899索と99筒はセットで持っておく形（どちらかが雀頭、もう片方は面子の候補）なので崩しません。崩すのは弱い12萬のペンチャンです。2萬から切るのは「内側の牌はあとで危険になりやすいので先に切る」という守備の考え方、1萬から切るのは「2萬のほうがほかの牌とつながりやすい」という形の考え方です。どちらも正解にしています。"},
+ {"lv": 0, "fix": 2, "name": "くっつきやすい牌を残して、くっつき1シャンテン", "h": "122789m2347p4568s", "best": "1m", "ex": "1萬を切ると受け入れは39枚でいちばん多くなります。面子が3つ（456索・789萬・234筒）と雀頭（22萬）ができていて、残りの8索・7筒はどちらも面子のそばにある、くっつきやすい牌です。何かがくっつけばテンパイできる「くっつき1シャンテン」は受けがとても広い形です。くっつきにくい1萬を外します。"},
+ {"lv": 0, "fix": 2, "name": "暗刻と雀頭を残して、受けを広く", "h": "3456m3567p117778s", "best": "8s", "ex": "8索を切ると、777索の暗刻と11索の雀頭がきれいに残り、3456萬・3567筒の広い受けがそのまま使えます。受け入れは52枚で、ほかの切り方（多くて42枚）よりずっと多く、アガリ率も上でした（41% 対 37%）。"},
+ {"lv": 0, "fix": 2, "name": "雀頭がないときは、6777筒のような形が強い", "h": "579m26777p123999s", "best": "2p", "ex": "2筒を切ると受け入れは25枚で最大です。6777筒は、77筒を雀頭にすれば67筒の両面、777筒を面子にすれば6筒の単騎になる、雀頭にも面子にもなれる形です。2筒がなくても、6777筒は8筒・5筒を受けられるので困りません。579萬も残して、8萬・6萬を受けます。"},
+ {"lv": 1, "fix": 2, "name": "形が同じなら、三色が残る方を切る", "h": "788m344789p23789s", "best": "3p", "ex": "7萬を切っても3筒を切っても、受け入れは20枚で同じです。3筒を切ると、789索・789筒に788萬が残り、789索・789萬・789筒の三色が見えます。形が同じなら、役がつく方を選びます。"},
+ {"lv": 0, "fix": 2, "name": "両面カンチャンの形は、嵌張も受けられる", "h": "3445689m12p11567s", "best": "9m", "ex": "9萬を切ると受け入れは15枚で最大です。344568萬は、両面（34萬）とカンチャン（68萬）が1つのかたまりの中にある「両面カンチャン」の形で、2萬・5萬・7萬の3種類で面子ができます。89萬のペンチャンを残すより、この形を生かしたほうが受けが広くなります。"},
+ {"lv": 1, "fix": 2, "name": "3面張に育つ形を残す", "h": "2345888m3457p347s", "best": "7s", "ex": "7索を切っても7筒を切っても、受け入れは17枚で同じです。3457筒を残すと、6筒を引いたとき34567筒の3面張に育ちます。347索を残しても、6索を引くと3467索の二度受け（受けがかぶる形）になって、あまり良くなりません。だから7索を切ります。"},
+ {"lv": 1, "fix": 2, "name": "孤立牌は、面子のそばなら強く、ターツのそばなら弱い", "h": "3457m356p12379s44z", "best": "3p", "ex": "7萬を切っても3筒を切っても、受け入れは12枚で同じです。7萬は345萬という面子のそばにあるので、8萬・6萬を引くと新しい形が作れます。3筒は56筒というターツ（両面）のそばにあるので、4筒を引いても受けが重なり、あまり伸びません。計算でも3筒切りのほうがアガリ率が上でした（25% 対 21%）。"},
+ {"lv": 0, "fix": 2, "name": "鳴いた手でも、受け入れが多い牌を切る", "h": "4568m568p1112s", "best": "8m", "ex": "中をポンしています。8萬を切ると受け入れは21枚でいちばん多くなります。1112索は雀頭にも面子にもなれる形です。4568萬は456萬の面子ができているので、8萬はなくても困りません。568筒は68筒の嵌張と56筒の両面が重なった形で、まだ面子のない筒子では8筒も役に立ちます。", "meld": "777z"},
+ {"lv": 2, "fix": 2, "name": "リャンカンを厚く持って、両面をめざす", "h": "22677m456p445668s", "best": "7m", "ex": "受け入れだけなら4索切りの16枚が最大ですが、7萬を切るほうが上です。445668索は468索のリャンカン（1つ飛びの3枚）をふくむ形で、7索・5索を引くと両面が残りやすく、両面リーチをめざせます。7萬を切っても、67萬の両面と22萬の雀頭は残ります。計算では、7萬切りのほうが良い待ちでテンパイしやすく、アガリ率も上でした（26% 対 23%）。"},
+ {"lv": 0, "fix": 2, "name": "雀頭が決まっていない手は、44566索の形が強い", "h": "24678m456p445668s", "best": "8s", "ex": "8索を切ると受け入れは25枚で最大です。この手は雀頭がまだ決まっていません。44566索のような形は、雀頭にも面子にもなれるので強い形です。8索を切っても、7索を引けば6索とつながって使えるので、8索はなくても困りません。"},
+ {"lv": 0, "fix": 2, "name": "両面カンチャンの形は、嵌張も受けられる（2）", "h": "1134556m6799p123s", "best": "1m", "ex": "1萬を切ると受け入れは19枚で最大です。134556萬は、カンチャン（13萬）と両面（56萬）が1つのかたまりの中にある「両面カンチャン」の形で、2萬・4萬・7萬の3種類で面子ができます。11萬のトイツを崩しても、6799筒の99筒が雀頭になれます。"},
+ {"lv": 1, "fix": 2, "name": "トイツが3つなら、役にならないトイツを崩してタンヤオへ", "h": "34588m78p34889s33z", "best": "3z", "ex": "トイツが3つ（88索・88萬・西西）あるので、1つを崩します。どれを崩しても受け入れは24枚で同じです。西のトイツは役にならないので、西を崩すとタンヤオに向かえます（9索もあとで外します）。形が同じなら、役につながる方を選びます。"},
+ {"lv": 1, "fix": 2, "name": "タンヤオになる方の端を切る", "h": "34888m579p455667s", "best": "9p", "ex": "雀頭のない形です。9筒を切っても5筒を切っても、受け入れは24枚で同じです。9筒を切れば57筒の嵌張が残り、手がすべて2〜8の牌になってタンヤオがつきます。5筒を切ると79筒が残り、タンヤオになりません。"},
+ {"lv": 0, "fix": 2, "name": "ターツがそろったヘッドレス", "h": "56677m34456p6788s", "best": "8s", "ex": "8索を切ると受け入れは34枚で、ほかの切り方（19枚）よりずっと多くなります。雀頭の候補はなくなりますが、678索・56677萬・34456筒の形がどれも強いので、どこから引いても良い待ちでテンパイできます（雀頭のない1シャンテン＝ヘッドレス）。"},
+ {"lv": 2, "fix": 2, "name": "弱いペンチャンを崩して、強い形を残す", "h": "3457m2237p123899s", "best": "8s", "ex": "受け入れだけなら2筒切りが最大（62枚）ですが、8索を切ります。899索の8索は89索のペンチャン（端の弱い形）の一部です。223筒は両面とトイツがくっついた強い形です。弱いほうの索子を崩して、強い筒子を残します。7萬・7筒のような、くっつきやすい孤立牌も残しておきます。"},
+ {"lv": 0, "fix": 2, "name": "暗刻のあるヘッドレスは強い", "h": "5677m23p12367s444z", "best": "7m", "ex": "7萬を切ると受け入れは28枚で、ほかの切り方（17枚）よりずっと多くなります。北の暗刻は雀頭にも変われるので、雀頭がなくても強い形です。67索・567萬・23筒を残すと、テンパイしたときの待ちがすべて良い待ちになります。"},
+ {"lv": 0, "fix": 2, "name": "形の強さは 亜両面 → 中ぶくれ → 4連形", "h": "5678m3445p123788s", "best": "7s", "ex": "7索を切ると受け入れは42枚で最大です。形の強さは、亜両面 → 中ぶくれ → 4連形 の順に強くなります。5678萬（4連形）と3445筒（中ぶくれ）は強いので残し、いちばん弱い索子の788索から7索を切って、88索を雀頭にします。"},
+ {"lv": 1, "fix": 2, "name": "4連形がいくつもあるときは、三色を見る", "h": "4567m3456p115678s", "best": "8s", "ex": "8索切りと5索切りは、受け入れが58枚で同じです。8索を切ると567索・4567萬・3456筒が残り、567索・567萬・567筒の三色が見えます。形の強さは変わらないので、役がつく方を選びます。"},
+ {"lv": 0, "fix": 2, "name": "受けがかぶる形は外す", "h": "12245m244456p135s", "best": "1m", "ex": "1萬を切ると受け入れは27枚で最大です。1245萬は、45萬の両面と24萬の嵌張がどちらも3萬を待つ形（受けがかぶっている）です。1萬を外しても22萬は雀頭として残ります。244456筒の2筒は、3筒を受けられるので残します。"},
+ {"lv": 1, "fix": 2, "name": "同じ嵌張なら、育つ方と安全牌の入れかえを考える", "h": "34579m34567p1179s", "best": "79s", "ex": "9索・7索・9萬・7萬のどれを切っても、受け入れは15枚で同じです。萬子の79萬は345萬とつながっていて、6萬を引くと34567萬の3面張になるかもしれません。索子を崩すと、余る1枚はほかとつながらないので、あとで安全牌を引いたら入れかえられます。萬子を崩すと、残る牌がどれも大事で、入れかえる余裕がなくなります。だから索子から外します。"},
+ {"lv": 1, "fix": 2, "name": "トイツを落とすなら、端で待てる方を残す", "h": "456m4588p1237799s", "best": "7s", "ex": "9索と7索のどちらを切っても、受け入れは16枚で同じです。7索を切っておくと、45筒が先にそろったとき、9索と8筒のシャンポン待ちになります。9索のような端の牌は相手が捨てやすいので、ロンでアガりやすい待ちです。"},
+ {"lv": 0, "fix": 2, "name": "557799索の形は真ん中を切る", "h": "567m34p123557799s", "best": "7s", "ex": "7索を切ると受け入れは20枚で最大です。557799索から真ん中の7索を抜くと、9索・8索・6索・5索が受け入れになります。端の9索や5索を切るより受けが広くなります。"},
+ {"lv": 1, "fix": 2, "name": "不要に見える牌の受けを数える", "h": "112346m33677p123s", "best": "7p", "ex": "1萬切りと7筒切りは、受け入れ16枚で同じです。6萬は不要に見えますが、346萬は5萬を受けられる形です。7筒を切ると67筒の両面と33筒の雀頭が残り、良い待ちでテンパイしやすくなります（57% 対 40%）。"},
+ {"lv": 1, "fix": 2, "name": "待ちになってほしい3面張を固定する", "h": "456788m234p11677s", "best": "8m", "ex": "7索切りと8萬切りは、受け入れ23枚で同じです。8萬を切ると45678萬が残り、9萬・6萬・3萬の3面張で待てる形が決まります。索子は677索の両面と11索の雀頭として使えます。待ちになってほしい形を残すのが大事です。"},
+ {"lv": 0, "fix": 2, "name": "トイツの隣にフォロー牌がある形を残す", "h": "456788m234p23677s", "best": "6s", "ex": "6索を切ると受け入れは23枚で最大です。77索と788萬が残り、788萬はトイツの隣に7萬がくっついた形なので、完全イーシャンテン（どれを引いても良い待ちになる1シャンテン）になります。23索の両面と4567萬も残ります。"},
+ {"lv": 0, "fix": 2, "name": "暗刻のあるヘッドレスは、中ぶくれより強い", "h": "34888m34567p5667s", "best": "6s", "ex": "6索を切ると受け入れは37枚で、ほかの切り方（19枚）よりずっと多くなります。567索の面子、888萬の暗刻（雀頭にも変われる）、34萬と34567筒が残ります。中ぶくれの5667索が強いのは新しくブロックを増やしたいときで、この手ではもうブロックが足りています。"},
+ {"lv": 0, "fix": 2, "name": "いちばんテンパイしやすい牌を切る", "h": "678m12334p122346s", "best": "6s", "ex": "6索は4索と嵌張になっているだけの浮き牌です。6索を切っても、12234索に5索がくっつくので、5索の受けは残ります。次の1枚でテンパイできる牌は、6索切りが30枚、2索切りが28枚。いちばんテンパイしやすい6索切りが正解です。"},
+ {"lv": 1, "fix": 2, "name": "向聴を戻さず、中ぶくれを残す", "h": "344588m3557p5677s", "best": "7s", "ex": "筒子を切ると、テンパイから1歩遠い2シャンテンに戻ってしまいます。1シャンテンのまま、7索か4萬を切ります。5677索と3445萬をくらべると、3445萬のほうが中ぶくれで良い形に変わりやすいので、7索を切って3445萬を残します。計算でも7索切りがいちばん上でした。"},
+ {"lv": 0, "fix": 2, "name": "雀頭の隣の牌より、順子のそばの牌が強い", "h": "2345899m1235679s", "best": "8m", "ex": "8萬を切ると受け入れは40枚で最大です。899萬の8萬は雀頭のとなりにあるだけで、あまり伸びません。9索は567索のそばにあり、8索を引くと789索の面子ができます。9索を残すと一気通貫も見えます。"},
+ {"lv": 1, "fix": 2, "name": "形が同じなら、ドラにくっつく牌を残す", "h": "266m1236p2678s111z", "best": "2s", "ex": "2索を切っても2萬を切っても、受け入れは36枚で同じです。ドラは3萬です。2萬を残しておくと、ドラの3萬を引いたとき23萬などの形で使えます。形が同じなら、ドラにくっつく牌を残します。", "dora": "3m"},
+ {"lv": 1, "fix": 2, "name": "受け入れが同じなら、良い待ちになりやすい方を残す", "h": "667m45688p244999s", "best": "6m", "ex": "6萬を切っても4索を切っても、受け入れは16枚で同じです。6萬を切ると67萬の両面が決まり、良い待ちでテンパイできる牌が8枚になります（4索切りは4枚）。ドラの8萬も待ちに入ります。計算でも6萬切りのほうがアガリ率が上でした（26% 対 22%）。", "dora": "8m"},
+ {"lv": 0, "fix": 2, "name": "受け入れがいちばん多い牌を探す（暗刻とトイツ）", "h": "56m222668p456788s", "best": "8p", "ex": "8筒を切ると受け入れは23枚で最大です（8索切りは19枚）。66筒と222筒は、6筒を引けば面子、ほかの牌を引けば雀頭として使える形です。8筒は6筒と嵌張になっているだけで、66筒があるのでいりません。"},
+ {"lv": 0, "fix": 2, "name": "受け入れ最大の牌を切って、一気通貫も見る", "h": "366m123p12347789s", "best": "7s", "ex": "7索を切ると受け入れは41枚で最大です。1234789索が残るので、6索・5索を引くと789索・456索・123索の一気通貫（同じ色の1〜9をそろえる役）に近づき、点数も上がります。"},
+ {"lv": 1, "fix": 2, "name": "2つの三色のどちらにもなれる牌を残す", "h": "2344599m34p34456s", "best": "4m", "ex": "6つの切り方で受け入れは15枚と同じです。4萬を切ると2345萬が残り、索子の3456索・筒子の34筒と合わせて、345索・345萬・345筒の三色にも、234索・234萬・234筒の三色にもなれます。形が同じなら、役が広く残る方を選びます。"},
+ {"lv": 0, "fix": 2, "name": "受け入れがいちばん多い牌を探す（トイツが2つ）", "h": "99m1134556p45s333z", "best": "1p", "ex": "1筒を切ると受け入れは19枚で最大で、テンパイすれば全部良い待ちになります（5筒切りは16枚）。99萬の雀頭があるので、11筒のトイツはいりません。ドラの5索が入った45索の両面は残します。", "dora": "5s"},
+ {"lv": 1, "fix": 2, "name": "ドラを引いたら、トイツにできる形を残す", "h": "78m345788p112345s", "best": "5s", "ex": "5索を切っても2索を切っても、受け入れは20枚で同じです。ドラは4索です。5索を切ると1234索と11索が残り、ドラの4索を引いたとき44索をトイツ（雀頭）として使えます。2索を切って345索を残すと、4索を引いても1枚浮いてしまいます。", "dora": "4s"},
+ {"lv": 1, "fix": 2, "name": "真ん中寄りの嵌張を残す", "h": "22499m123678p466s", "best": "6s", "ex": "6索を切っても2萬を切っても、受け入れは12枚で同じです。6索を切ると46索が残り、7索・3索を引くと両面（67索・34索）に変わります。2萬を切って残る24萬は、両面に変わるのが5萬だけです（1萬を引いても12萬の辺張）。真ん中寄りの嵌張のほうが、良い形に変わりやすいです。", "dora": "9m"},
+ {"lv": 0, "fix": 2, "name": "受け入れがいちばん多い牌を探す（筒子の複雑な形）", "h": "234m223345578p67s", "best": "8p", "ex": "8筒を切ると受け入れは19枚で最大で、テンパイすれば全部良い待ちになります（ほかは16枚）。8筒を切っても、7筒は5筒と嵌張になれるので、6筒の受けは残ります。2233455筒は、どこを引いても形が良くなる強い形です。"},
+ /* 上級者: 正解は「期待値（1局あたりにもらえる平均の点数）」で決める。
+    ev の数字は Python のシミュレーション（麻雀の勉強/計算/実験08_ドリル上級.py）で前もって計算したもの。
+    [アガリ率, アガったときの平均点, 期待値, そのあとの打ち方] */
+ {lv:2,name:'雀頭を固定するか、面子を固定するか',h:'1223p45789m12367s',dora:'4z',ev:EV1,ex:'面子を固定（打2筒）すると受け入れは28枚と広いものの、テンパイの半分以上が悪い待ちになります。雀頭を固定（打1筒・3筒）すると受け入れは16枚ですが、テンパイすれば必ず両面待ちで、平和もつきやすくなります。アガリ率も点数も、雀頭固定が上です。'},
+ {lv:2,name:'ドラを残すか、受け入れを取るか',h:'23445m678p3335s89s',dora:'5s',ev:EV2,ex:'受け入れだけなら亜両面の端（ドラの5索）を切るのが最大（29枚）です。でもそうするとドラを失い、テンパイの多くが辺張待ちになって、アガリ率まで下がります。辺張を払えば、ドラが残り、テンパイはすべて両面以上の待ちです。期待値は2倍近くちがいます。'},
+ {lv:2,name:'テンパイを取るか、取らずに広げるか',h:'345m67678p2255s34s',dora:'4z',ev:EV3,ex:'テンパイを取らなければ1シャンテンで受け入れは42枚と広くなります。でも両面待ちでテンパイできるなら、すぐテンパイを取ってリーチするのが基本です。リーチでアガると、一発・裏ドラ・ツモで平均点が表の点数より大きく上がります。'},
+ {lv:2,name:'辺張を外してタンヤオに向かう',h:'345m78m456p5p12s66s3z',dora:'5z',ev:EV4,ex:'西を切れば1シャンテンのままですが、残る辺張（12索）は悪い形で、タンヤオもつきません。1索を切ると2シャンテンにもどりますが、手がすべて中張牌になり、タンヤオがつきます。テンパイから1歩遠くなっても、点数が上がるぶん期待値は上です。ただし差は大きくないので、相手のリーチが来そうな場面では速さを取ることもあります。'},
+ {lv:2,name:'ホンイツ向きの手は、萬子を崩さない',h:'1235789m45p11z66z3z',dora:'1s',ev:EV5,ex:'受け入れだけなら、西か5萬を切って1シャンテンにするのが最大（12枚）です。でも萬子と字牌が10枚あるなら、ホンイツに向かうのが正解です。筒子を外すか、西を切ってあとで筒子を外せば、期待値は約2800点。5萬を切ると萬子が崩れて2341点に下がります。ホンイツをねらわずに門前で打つと、約1450点しかありません。東と發の対子をポンして速くすることもできます。計算では、1つの色＋字牌が9枚あるとホンイツが有力、10枚以上ならほぼ一択でした。'}
+];
+// 手牌の文字列を牌の番号に。「0」は赤5（0m=赤5萬）
+function parse(s){const L=[];let buf=[];for(const ch of s){if(ch>='0'&&ch<='9')buf.push(+ch);else{const b={m:0,p:9,s:18,z:27}[ch],si={m:0,p:1,s:2}[ch];buf.forEach(d=>L.push(d===0?34+si:b+d-1));buf=[]}}return L}
+T.forEach(t=>{
+  t.tiles=parse(t.h);if(t.dora)t.doraT=parse(t.dora)[0];
+  t.red=t.tiles.some(x=>x>=34);
+  if(t.meld)t.meldT=t.meld.split(' ').map(parse); // 鳴いた面子（ポン・チー）
+  if(t.best)t.bestT=new Set(parse(t.best).map(bt));
+  if(t.ev){
+    t.evT=new Map(Object.entries(t.ev).map(([k,v])=>[parse(k)[0],v]));
+    const mx=Math.max(...[...t.evT.values()].map(v=>v[2]));
+    t.ans=new Set([...t.evT].filter(([k,v])=>v[2]>=mx-ANS_MARGIN).map(([k])=>k));
+  }
+});
+
+/* ---------- 牌の絵 ---------- */
+const PIN=[[[20,27]],[[20,16],[20,38]],[[11,13],[20,27],[29,41]],[[13,16],[27,16],[13,38],[27,38]],[[12,14],[28,14],[20,27],[12,40],[28,40]],[[13,12],[27,12],[13,27],[27,27],[13,42],[27,42]],[[10,9],[20,14],[30,19],[13,32],[27,32],[13,44],[27,44]],[[13,9],[27,9],[13,21],[27,21],[13,33],[27,33],[13,45],[27,45]],[[10,12],[20,12],[30,12],[10,27],[20,27],[30,27],[10,42],[20,42],[30,42]]];
+const B='#2456b8',G='#1f7a4f',R='#c3302a';
+const PC=[[R],[G,B],[B,R,G],[B,G,G,B],[B,G,R,G,B],[G,G,R,R,R,R],[G,G,G,R,R,R,R],[B,B,B,B,B,B,B,B],[B,B,B,R,R,R,G,G,G]];
+const PR=[11,7.5,6.5,6.5,6,5.5,5,5,5];
+const SOU=[null,[[20,17],[20,37]],[[20,17],[13,37],[27,37]],[[13,17],[27,17],[13,37],[27,37]],[[11,17],[29,17],[20,27,1],[11,37],[29,37]],[[11,17],[20,17],[29,17],[11,37],[20,37],[29,37]],[[20,10,1],[11,27],[20,27],[29,27],[11,42],[20,42],[29,42]],[[8,17],[16,17],[24,17],[32,17],[8,37],[16,37],[24,37],[32,37]],[[11,11],[20,11,1],[29,11],[11,27],[20,27,1],[29,27],[11,43],[20,43,1],[29,43]]];
+const stick=(x,y,h,c,w=5.2)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2.4" fill="${c}"/><rect x="${x-w/2}" y="${y-.6}" width="${w}" height="1.2" fill="#fff" opacity=".75"/>`;
+const tilt=(x,y,h,c,a)=>`<g transform="rotate(${a} ${x} ${y})">${stick(x,y,h,c,4.8)}</g>`;
+const SOU8=tilt(8,15,17,G,0)+tilt(15.5,15,17,G,18)+tilt(24.5,15,17,G,-18)+tilt(32,15,17,G,0)+tilt(8,39,17,G,0)+tilt(15.5,39,17,G,-18)+tilt(24.5,39,17,G,18)+tilt(32,39,17,G,0);
+const BIRD=`<g transform="translate(4.5 2) scale(.88)"><g transform="rotate(-28 15 33)"><ellipse cx="9" cy="33" rx="8" ry="3" fill="${B}"/></g><g transform="rotate(-8 14 37)"><ellipse cx="7" cy="38" rx="8" ry="2.8" fill="${R}"/></g><g transform="rotate(12 14 40)"><ellipse cx="8" cy="43" rx="7.5" ry="2.6" fill="${G}"/></g>`+
+ `<line x1="19" y1="38" x2="17" y2="48" stroke="${R}" stroke-width="1.6" stroke-linecap="round"/><line x1="23" y1="38" x2="24" y2="48" stroke="${R}" stroke-width="1.6" stroke-linecap="round"/>`+
+ `<ellipse cx="20" cy="30" rx="8.5" ry="10" fill="${G}"/><path d="M14 27 Q20 22 26 28 Q22 36 15 34 Z" fill="#14573a"/>`+
+ `<circle cx="24" cy="15" r="5.5" fill="${G}"/><path d="M28.5 14 L34 15.5 L28.5 17.5 Z" fill="${R}"/><circle cx="25.5" cy="14" r="1.6" fill="#fff"/><circle cx="25.8" cy="14" r=".8" fill="#1b1b1b"/>`+
+ `<path d="M22 10 Q21 5 24 4 Q24 7 26 9.5 Z" fill="${R}"/><path d="M21 18 Q19 22 18 24 L24 24 Q24 21 25 19 Z" fill="${G}"/></g>`;
+function face(t){if(window.TileArt)return TileArt.svg(t,'aria-hidden="true"');
+  if(t>=34){ // 赤5: ふつうの5の絵を、全部赤にする
+    return face(bt(t)).replace(/fill="#[0-9a-fA-F]{6}"/g,`fill="${R}"`).replace(/class="k"/g,'class="k r"');
+  }
+  let s='';
+  if(t<9){s=`<text x="20" y="23" class="k" font-size="19">${KN[t]}</text><text x="20" y="47" class="k r" font-size="20">萬</text>`}
+  else if(t<18){const n=t-9,r=PR[n];PIN[n].forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${PC[n][i]}"/><circle cx="${x}" cy="${y}" r="${r*.5}" fill="none" stroke="#fff" stroke-width="1.3"/>`});if(n===0)s+=`<circle cx="20" cy="27" r="14.5" fill="none" stroke="${B}" stroke-width="1.6" stroke-dasharray="2 2"/>`}
+  else if(t<27){const n=t-18;if(n===0){s=BIRD}else if(n===7){s=SOU8}else{const h=n===6?11:n===8?12:13;SOU[n].forEach(([x,y,red])=>{s+=stick(x,y,n===6&&red?11:h,red?R:G)})}}
+  else if(t===31){s=''} // 白は真っ白（うっしーさんの希望）
+  else{s=`<text x="20" y="37" class="k${t===32?' g':t===33?' r':''}" font-size="25">${HN[t-27]}</text>`}
+  return `<svg viewBox="0 0 40 54" aria-hidden="true">${s}</svg>`;
+}
+const mini=(t,lg)=>`<span class="m${lg?' lg':''}" title="${name(t)}">${face(t)}</span>`;
+
+/* ---------- 向聴数・受け入れ ---------- */
+// MK: 鳴いた面子の数（できあがった面子として数える）。VIS: 鳴いた面子で見えている牌の枚数（残り枚数から引く）
+let best=8,MK=0,VIS=Array(N).fill(0);
+function setMeld(ms){MK=ms.length;VIS=Array(N).fill(0);ms.forEach(m=>m.forEach(x=>VIS[bt(x)]++))}
+function scan(c,i,m,t,h){
+  while(i<N&&!c[i])i++;
+  if(i>=N){const mm=m+MK,v=8-2*mm-Math.min(t,4-mm)-h;if(v<best)best=v;return}
+  const num=i<27,r=i%9;
+  if(c[i]>=3){c[i]-=3;scan(c,i,m+1,t,h);c[i]+=3}
+  if(num&&r<7&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;scan(c,i,m+1,t,h);c[i]++;c[i+1]++;c[i+2]++}
+  if(c[i]>=2){c[i]-=2;scan(c,i,m,t+1,h);c[i]+=2}
+  if(num&&r<8&&c[i+1]){c[i]--;c[i+1]--;scan(c,i,m,t+1,h);c[i]++;c[i+1]++}
+  if(num&&r<7&&c[i+2]){c[i]--;c[i+2]--;scan(c,i,m,t+1,h);c[i]++;c[i+2]++}
+  c[i]--;scan(c,i,m,t,h);c[i]++;
+}
+function normal(c){best=8;for(let i=0;i<N;i++)if(c[i]>=2){c[i]-=2;scan(c,0,0,0,1);c[i]+=2}scan(c,0,0,0,0);return best}
+function chiitoi(c){let p=0,k=0;for(const x of c){if(x)k++;if(x>=2)p++}return 6-p+Math.max(0,7-k)}
+const Y=[0,8,9,17,18,26,27,28,29,30,31,32,33];
+function kokushi(c){let k=0,p=0;for(const i of Y){if(c[i])k++;if(c[i]>=2)p=1}return 13-k-p}
+const cache=new Map();
+// 鳴いた手は七対子・国士無双にならない
+function sh(c){const key=MK+':'+c.join('');let v=cache.get(key);if(v===undefined){v=MK?normal(c):Math.min(normal(c),chiitoi(c),kokushi(c));if(cache.size>200000)cache.clear();cache.set(key,v)}return v}
+// 13枚の手 c の受け入れ。extra は手牌以外に見えている牌（切った牌など）
+function uke(c,extra){
+  const s=sh(c),acc=[];let n=0;
+  for(let t=0;t<N;t++){let left=4-c[t]-VIS[t];for(const x of extra)if(x===t)left--;if(left<=0)continue;c[t]++;if(sh(c)<s){acc.push(t);n+=left}c[t]--}
+  return {s,acc,n};
+}
+// 次の形: 有効牌を引いたあと、いちばん良い打牌をしたときの受け入れ枚数の平均
+function nextAvg(c,r){
+  c[r.d]--;let tot=0;
+  for(const t of r.acc){
+    const left=4-c[t]-VIS[t]-(t===r.d?1:0);c[t]++;let bn=0;
+    for(let d2=0;d2<N;d2++){if(!c[d2])continue;c[d2]--;if(sh(c)===r.s-1)bn=Math.max(bn,uke(c,[r.d,d2]).n);c[d2]++}
+    c[t]--;tot+=left*bn;
+  }
+  c[r.d]++;return r.n?tot/r.n:0;
+}
+// 良い待ちでテンパイできる枚数（1シャンテンのとき）
+function goodCount(c,r){
+  c[r.d]--;let g=0;
+  for(const t of r.acc){
+    const left=4-c[t]-VIS[t]-(t===r.d?1:0);c[t]++;let ok=false;
+    for(let d2=0;d2<N&&!ok;d2++){if(!c[d2])continue;c[d2]--;if(sh(c)===0&&uke(c,[r.d,d2]).n>=GOODW)ok=true;c[d2]++}
+    c[t]--;if(ok)g+=left;
+  }
+  c[r.d]++;return g;
+}
+function evaluate(c,upper){
+  const R=[];
+  for(let d=0;d<N;d++)if(c[d]){c[d]--;const u=uke(c,[d]);c[d]++;R.push({d,s:u.s,acc:u.acc,n:u.n})}
+  let bestSet;
+  if(!upper){
+    R.sort((a,b)=>a.s-b.s||b.n-a.n||a.d-b.d);
+    const top=R.filter(r=>r.s===R[0].s&&r.n===R[0].n);
+    // 受け入れが同じなら「次の受け入れの平均」でくらべる
+    // （「形が良くなる牌の枚数」でくらべる方法も試したが、シミュレーションと合わない型が多かった）
+    let tie=top;
+    if(tie.length>1){tie.forEach(r=>r.nx=nextAvg(c,r));const mx=Math.max(...tie.map(r=>r.nx));tie=tie.filter(r=>r.nx>mx-1e-9)}
+    bestSet=new Set(tie.map(r=>r.d));
+    R.top=new Set(top.map(r=>r.d));
+  }else{
+    R.forEach(r=>{r.g=r.s===1?goodCount(c,r):r.s===0&&r.n>=GOODW?r.n:0;r.k=[r.s===0&&r.n>=GOODW?0:1,r.s,-r.g,-r.n]});
+    R.sort((a,b)=>{for(let i=0;i<4;i++)if(a.k[i]!==b.k[i])return a.k[i]-b.k[i];return a.d-b.d});
+    bestSet=new Set(R.filter(r=>r.k.join()===R[0].k.join()).map(r=>r.d));
+  }
+  return {R,bestSet};
+}
+const counts=L=>{const c=Array(N).fill(0);L.forEach(t=>c[bt(t)]++);return c};
+
+/* ---------- 型から問題を作る ---------- */
+// 型の元の手の正解。best（シミュレーションで選んだ正解）がある型は、受け入れ最大の打牌の組を比べる
+function baseBest(tp){
+  if(!tp.base){setMeld(tp.meldT||[]);const e=evaluate(counts(tp.tiles),false);tp.base=tp.bestT?e.R.top:e.bestSet}
+  return tp.base;
+}
+// 赤5をふつうの5より後ろに並べる
+const order=(a,b)=>bt(a)-bt(b)||a-b;
+// 型はトランプを切るように順番を混ぜて、上から順に出す。全部出したらまた混ぜる（同じ型が続かない）
+const BAG={};let LAST=null;
+function pickType(level){
+  let b=BAG[level];
+  if(!b||!b.length){
+    b=BAG[level]=shuffle(level===9?T:T.filter(x=>x.lv===level));
+    if(b.length>1&&b[b.length-1]===LAST)[b[0],b[b.length-1]]=[b[b.length-1],b[0]];
+  }
+  return LAST=b.pop();
+}
+function makeQ(level,only){
+  const tp=only||pickType(level),upper=!!tp.ev;
+  for(let k=0;k<30;k++){
+    // 上級者（期待値の問題）は、役やドラが変わらないように、色の入れかえと左右反転だけにする
+    // 名前や説明に「1345689」のような数字の並びがある型（fix:1）と上級者は、左右反転・数字のずらしをしない
+    // 動画から作った型（fix:2）は、左右反転だけする（数字をずらすと役・ドラ・赤5が変わるため）。字牌も入れかえない
+    const keep=upper||tp.fix||tp.red||tp.meld, noMir=upper||tp.fix===1;
+    const perm=shuffle([0,1,2]),mir=!noMir&&rnd(2)===1,hp=upper||tp.fix||tp.meld?[0,1,2,3,4,5,6]:shuffle([0,1,2,3,4,5,6]);
+    const sft=[0,1,2].map(()=>keep||rnd(2)?0:rnd(5)-2);
+    const f=t=>{if(t>=34)return 34+perm[t-34];if(t>=27)return 27+hp[t-27];let n=t%9;const s=Math.floor(t/9);if(mir)n=8-n;n+=sft[s];return n<0||n>8?-1:perm[s]*9+n};
+    const tiles=tp.tiles.map(f);if(tiles.some(x=>x<0))continue;
+    const melds=(tp.meldT||[]).map(m=>m.map(f).sort(order));
+    baseBest(tp);setMeld(melds);
+    const c=counts(tiles);
+    let ev,bestSet,evMap=null;
+    if(upper){
+      ev=evaluate(c,true);
+      bestSet=new Set([...tp.ans].map(f));
+      evMap=new Map([...tp.evT].map(([k,v])=>[f(k),v]));
+    }else{
+      ev=evaluate(c,false);
+      const want=new Set([...baseBest(tp)].map(f)),got=tp.bestT?ev.R.top:ev.bestSet;
+      if(want.size!==got.size||[...want].some(x=>!got.has(x)))continue;
+      bestSet=tp.bestT?new Set([...tp.bestT].map(f)):ev.bestSet;
+    }
+    const dora=tp.doraT!=null?f(tp.doraT):null;
+    const ti=rnd(tiles.length),tsumo=tiles[ti],hand=tiles.filter((_,i)=>i!==ti).sort(order);
+    // 説明文の牌の名前・色の名前を、出した問題に合わせて書きかえる（「44566萬」のような並びも1つずつ書きかえて並べ直す）
+    const SU='萬筒索';
+    const tx=s=>s.replace(/([1-9]+)([萬筒索])(?!子)/g,(m,ds,su)=>{
+                   const ts=[...ds].map(d=>f(SU.indexOf(su)*9+(+d)-1));if(ts.some(t=>t<0))return m;
+                   ts.sort((a,b)=>a-b);return ts.map(t=>t%9+1).join('')+SU[Math.floor(ts[0]/9)]})
+                 .replace(/([萬筒索])子/g,(m,su)=>SU[perm[SU.indexOf(su)]]+'子');
+    return {tp,hand,tsumo,melds,c,R:ev.R,bestSet,dora,upper,evMap,title:tx(tp.name),ex:tx(tp.ex)};
+  }
+  setMeld(tp.meldT||[]);const c=counts(tp.tiles),ev=evaluate(c,false),L=tp.tiles.length;
+  return {tp,hand:tp.tiles.slice(0,L-1),tsumo:tp.tiles[L-1],melds:tp.meldT||[],c,R:ev.R,bestSet:tp.bestT||ev.bestSet,dora:tp.doraT??null,upper:false,evMap:null,title:tp.name,ex:tp.ex};
+}
+const indicator=d=>{if(d<27)return d%9===0?d+8:d-1;if(d<31)return d===27?30:d-1;return d===31?33:d-1};
+
+/* ---------- 画面 ---------- */
+const $=id=>document.getElementById(id);
+const blank=()=>({n:0,ok:0,streak:0,top:0});
+// レベル分けはなし（うっしーさんの決定）。全部の型をまぜて出す。成績は前の「すべて」（9番）に記録する
+let stats={0:blank(),1:blank(),2:blank(),9:blank()},Q=null,answered=false,pick=-1,busy=false;
+const level=9;
+function save(){try{localStorage.setItem('nanikiru2',JSON.stringify({stats,level}))}catch(e){}}
+function showStats(){const s=stats[level];$('sN').textContent=s.n;$('sR').textContent=s.n?Math.round(s.ok/s.n*100)+'%':'–';$('sS').textContent=s.streak;$('sB').textContent=s.top}
+const shLabel=s=>s===0?'テンパイ':s+'シャンテン';
+// 正解の牌か。赤5とふつうの5が両方あるときに赤5を切るのは、ドラが減るので正解にしない
+function okTile(t){
+  if(!Q.bestSet.has(bt(t)))return false;
+  if(t>=34&&[...Q.hand,Q.tsumo].some(x=>x===bt(t)))return false;
+  return true;
+}
+function renderHand(){
+  const tiles=[...Q.hand.map(t=>({t,ts:false})),{t:Q.tsumo,ts:true}];
+  $('hand').className='hand'+((Q.melds||[]).length?' naki':'')+(answered?' done':'');
+  $('hand').innerHTML=tiles.map(({t,ts})=>{
+    let cl='t'+(ts?' tsumo':'');
+    if(answered){if(okTile(t))cl+=' best';else if(t===pick)cl+=' miss';else cl+=' dim'}
+    return `<button class="${cl}" data-t="${t}" aria-label="${name(t)}${ts?'（ツモ）':''}を切る">${face(t)}</button>`;
+  }).join('')+(Q.melds||[]).map((m,i)=>`<span class="meld${i?'':' first'}" aria-label="鳴いた面子 ${m.map(name).join('')}">${m.map((t,j)=>`<span class="t${j?'':' yoko'}">${face(t)}</span>`).join('')}</span>`).join('');
+  const hasRed=[...Q.hand,Q.tsumo,...(Q.melds||[]).flat()].some(x=>x>=34);
+  const dora=Q.dora!=null?`<span class="dora">ドラ表示牌 ${mini(indicator(Q.dora))}（ドラ ${name(Q.dora)}）</span>`:`<span>${hasRed?'赤5はドラ1枚分':Q.tp.bestT?'ドラは考えない問題':'ドラ・点数は考えない問題'}</span>`;
+  const meldNote=(Q.melds||[]).length?`<span>右の${Q.melds.length*3}枚は鳴いた面子</span>`:'';
+  $('info').innerHTML=dora+meldNote+`<span>${answered?'金色の枠が正解です':'どれを切りますか？'}</span>`;
+  $('next').textContent=answered?'次の問題へ':'この問題をとばす';
+  $('next').className='next'+(answered?'':' skip');
+}
+// 完全イーシャンテンか: 1シャンテン・受け入れ20枚以上・トイツがある・どれを引いても良い待ちでテンパイできる
+function kanzen(r){
+  if(r.s!==1||r.n<20)return false;
+  const c=Q.c.slice();c[r.d]--;const pair=c.some(x=>x===2);c[r.d]++;
+  if(!pair)return false;
+  setMeld(Q.melds||[]);return goodCount(c,r)===r.n;
+}
+function renderPanel(){
+  if(!answered){
+    $('panel').innerHTML=rb(`<div class="help">
+      <p><b>正解の決め方</b>基本は、切ったあとの向聴数が少なく、受け入れ枚数（引くと向聴数が進む牌の残り枚数）がいちばん多い牌です。受け入れが同じときは、形の良さ・役・ドラなどで決めます。受け入れがいちばん多い牌が正解ではない問題もあり、悪い形を残さないことや、アガリ率と点数をかけた「期待値」（1局あたりにもらえる平均の点数）で正解が決まります。</p>
+      <p><b>赤ドラ・鳴き</b>赤い5は赤ドラ（ドラ1枚分）です。右に離して置いてある3枚は、ポンやチーで鳴いた面子です。</p>
+      <p><b>問題の作り方</b>定番の形や、何切るの動画の考え方をもとにした型から、萬子・筒子・索子の入れかえや数字のずらしで問題を作り、答えを計算で確かめています。同じ型は続けて出ません。わからない言葉は、上の「用語の解説」ボタンから見られます。答えたあとの説明で下線のついた言葉を押すと、その言葉の解説だけが見られます。</p></div>`);
+    return;
+  }
+  const B=Q.bestSet,mine=Q.R.find(r=>r.d===bt(pick)),ok=okTile(pick);
+  const bestNames=[...B].sort((a,b)=>a-b).map(name).join('・');
+  const E=Q.evMap,pct=x=>Math.round(x*100)+'%';
+  // 表の並び: 上級者は期待値を計算した打牌を期待値の高い順に先に、ほかはいつもの順
+  const R=E?[...Q.R].sort((a,b)=>{const ea=E.get(a.d),eb=E.get(b.d);if(ea&&eb)return eb[2]-ea[2];if(ea)return -1;if(eb)return 1;return 0}):Q.R;
+  const r0=R.find(r=>B.has(r.d));
+  let html;
+  if(E){
+    const e0=E.get(r0.d);
+    html=`<div class="verdict"><h2 class="${ok?'ok':'ng'}">${ok?'正解！':'おしい！'}</h2>
+      <p>正解は <b>${bestNames}</b> 切り。期待値（1局あたりの平均の得点）<b>${e0[2]}点</b>、アガリ率 ${pct(e0[0])}、アガったときの平均 ${e0[1]}点です。</p></div>`;
+    if(!ok){
+      const em=E.get(pick);
+      html+=`<p class="note">${em?`あなたの ${name(pick)} 切りは、期待値 ${em[2]}点（アガリ率 ${pct(em[0])}、アガったときの平均 ${em[1]}点）です。`:`あなたの ${name(pick)} 切りは ${shLabel(mine.s)}・受け入れ ${mine.n}枚で、計算した候補より形がはっきり悪くなります。`}</p>`;
+    }
+  }else{
+    html=`<div class="verdict"><h2 class="${ok?'ok':'ng'}">${ok?'正解！':'おしい！'}</h2>
+      <p>正解は <b>${bestNames}</b> 切り。${shLabel(r0.s)}、受け入れ ${r0.acc.length}種 ${r0.n}枚です。</p></div>`;
+    if(!ok){
+      let why=`あなたの ${name(pick)} 切りは ${shLabel(mine.s)}・受け入れ ${mine.acc.length}種 ${mine.n}枚`;
+      if(pick>=34&&B.has(bt(pick)))why=`形は同じですが、赤5を切るとドラが1枚減ってしまいます。ふつうの${name(bt(pick))}を切りましょう。`;
+      else if(mine.s>r0.s)why+='で、向聴数が戻ってしまいます。';
+      else if(mine.n>r0.n)why+='で、受け入れは正解より多いのですが、下の説明の理由で正解のほうが上です。';
+      else if(mine.n===r0.n)why+=Q.tp.bestT?'で枚数は同じですが、下の説明の理由で正解のほうが上です。':'で枚数は同じですが、次に良い形になりにくくなります。';
+      else why+=`。正解より ${r0.n-mine.n}枚少なくなります。`;
+      html+=`<p class="note">${why}</p>`;
+    }
+  }
+  // 正解を切ったあとが完全イーシャンテンなら、説明に書き足す（説明にもう書いてあるときは足さない）
+  let ex=Q.ex;
+  if(!E&&!ex.includes('完全イーシャンテン')&&kanzen(r0))ex+=`${name(r0.d)}を切ったあとは「完全イーシャンテン」です。受け入れが${r0.n}枚あり、どれを引いても良い待ちでテンパイできる、とても強い1シャンテンの形です。`;
+  const f=rbl();
+  html+=`<div class="theme"><b>テーマ：${f(Q.title)}</b><p>${f(ex)}</p></div>`;
+  html+=`<div class="scroll"><table class="stack"><thead><tr><th>切る牌</th><th>切ったあと</th><th class="n">受け入れ</th>${E?'<th class="n">良い待ちでテンパイ</th><th class="n">アガリ率</th><th class="n">期待値</th>':''}<th>有効牌</th></tr></thead><tbody>`+
+    R.map(r=>{const e=E?E.get(r.d):null;return `<tr class="${B.has(r.d)?'top1':''}${r.d===bt(pick)?' you':''}"><td data-l="切る牌">${mini(r.d,1)}</td><td data-l="切ったあと">${shLabel(r.s)}${r.d===bt(pick)?' <span class="cnt">（あなた）</span>':''}</td><td class="n" data-l="受け入れ">${r.acc.length}種 ${r.n}枚</td>${E?`<td class="n" data-l="良い待ちでテンパイ">${r.s===1?r.g+'枚':r.s===0?(r.n>=GOODW?'良い待ち':'悪い待ち'):'–'}</td><td class="n" data-l="アガリ率">${e?pct(e[0]):'–'}</td><td class="n" data-l="期待値">${e?e[2]+'点':'–'}</td>`:''}<td data-l="有効牌"><span class="mini">${r.acc.map(t=>mini(t)).join('')}</span></td></tr>`}).join('')+
+    `</tbody></table></div>`;
+  if(E)html+=`<p class="note">アガリ率・期待値は、相手3人がいる場面を何千回もコンピューターで試した計算の目安です（子・リーチや鳴きをふくむ・放銃は考えない）。期待値の差が${ANS_MARGIN}点以下の打牌は、どちらも正解にしています。</p>`;
+  $('panel').innerHTML=html;
+}
+function newQ(){
+  if(busy)return;busy=true;answered=false;pick=-1;
+  $('hand').className='hand';$('hand').innerHTML='<p class="wait">問題を作っています…</p>';
+  setTimeout(()=>{Q=makeQ(level);busy=false;renderHand();renderPanel()},30);
+}
+function answer(t){
+  if(answered||busy||!Q)return;
+  answered=true;pick=t;
+  const ok=okTile(t);
+  for(const k of [level]){const s=stats[k];s.n++;if(ok){s.ok++;s.streak++;s.top=Math.max(s.top,s.streak)}else s.streak=0}
+  save();showStats();renderHand();renderPanel();
+}
+$('hand').addEventListener('click',e=>{const b=e.target.closest('button.t');if(b)answer(+b.dataset.t)});
+$('next').addEventListener('click',newQ);
+// 説明の中の用語リンクを押すと、その用語だけの解説ページへ
+$('panel').addEventListener('click',e=>{const a=e.target.closest('a.yg');if(a){e.preventDefault();showView(true,+a.dataset.g)}});
+document.addEventListener('keydown',e=>{if(answered&&(e.key==='Enter'||e.key==='ArrowRight')&&!e.target.closest('.seg')){e.preventDefault();newQ()}});
+/* ---------- 用語の解説 ---------- [言葉, 説明, 牌の例] */
+const GLOSS=[
+ ['萬子・筒子・索子・字牌','数字の牌は萬子（漢数字）・筒子（丸）・索子（竹）の3種類で、1〜9があります。東南西北白發中は字牌です。','123m123p123s1234567z'],
+ ['テンパイ','あと1枚でアガれる状態です。',''],
+ ['向聴数（1シャンテン・2シャンテン）','テンパイまであと何枚必要かの数です。1シャンテンは、あと1枚でテンパイです。',''],
+ ['受け入れ・有効牌','引くと向聴数が進む牌が有効牌で、その残り枚数の合計が受け入れです。多いほど早く進みます。',''],
+ ['面子','3枚1組のセットです。順子（123のような並び）と刻子（同じ牌3枚）があります。アガリには4つ必要です。','123m777p'],
+ ['雀頭','アガリに必要な、同じ牌2枚の組です。','55s'],
+ ['トイツ（対子）','同じ牌2枚です。雀頭にも、もう1枚で刻子にもなります。','99p'],
+ ['暗刻','自分で集めた同じ牌3枚です。','444z'],
+ ['ターツ','あと1枚で面子になる2枚です。両面・嵌張・辺張・トイツがあります。',''],
+ ['両面','34のように並んだ2枚です。2と5の2種類（8枚）で待てる、良い形です。','34m'],
+ ['嵌張','35のように間が1つあいた2枚です。真ん中の4の1種類（4枚）しか待てません。','35p'],
+ ['辺張（ペンチャン）','12・89の2枚です。3（または7）の1種類しか待てない、弱い形です。','12s'],
+ ['亜両面','3335のような形です。雀頭や面子と、4・6の受けを持ちます。','3335s'],
+ ['中ぶくれ','3445のように真ん中が2枚ある形です。いろいろな牌とくっつきます。','3445m'],
+ ['4連形','3456のように4枚つながった形です。2・5・7などたくさんの受けがあります。','3456p'],
+ ['両面カンチャン','245667のように、両面とカンチャンが1つのかたまりの中にある形です。この例では3（234ができる）・5・8（67が567・678になる）の3種類で面子ができます。','245667p'],
+ ['リャンカン','246のように1つ飛びの3枚です。3と5の2種類で受けられます。','246m'],
+ ['二度受け','3467のように、2つのターツが同じ牌（5）を待つ形です。受けがかぶるので損です。','3467p'],
+ ['3面張','23456のように、3種類（1・4・7）で待てる形です。','23456s'],
+ ['シャンポン待ち','トイツ2つのどちらかが刻子になればアガれる待ちです。','77p99m'],
+ ['完全イーシャンテン','受け入れが20枚以上あり、どれを引いても良い待ちでテンパイできる、とても強い1シャンテンです。トイツの隣にフォローの牌がある形（778など）があると作りやすくなります。','778p99m23s'],
+ ['ヘッドレス','雀頭がない形です。面子やターツが強ければ、雀頭がなくても受けが広くなります。',''],
+ ['浮き牌・孤立牌','ほかの牌とつながっていない1枚です。1・9や字牌ほどくっつきにくく、先に切ります。',''],
+ ['良い待ち・悪い待ち','このアプリでは、待ちの牌が5枚以上残っていれば良い待ち、それより少なければ悪い待ちとしています。',''],
+ ['ドラ・赤ドラ','持っているだけで点数が上がる牌です。ドラ表示牌の次の牌がドラです。赤い5（赤ドラ）も1枚でドラ1枚分です。','0m0p0s'],
+ ['鳴き（ポン・チー）','相手が捨てた牌をもらって面子を作ることです。鳴いた面子は横に置きます。',''],
+ ['タンヤオ','2〜8の牌だけで作る役です。1・9・字牌は使えません。',''],
+ ['三色','萬子・筒子・索子で、同じ数字の順子をそろえる役です。','123m123p123s'],
+ ['一気通貫','同じ色で123・456・789をそろえる役です。','123456789m'],
+ ['期待値','アガリ率と点数をかけた、1局あたりにもらえる平均の点数です。一部の問題は、これで正解を決めています。',''],
+];
+// 説明文の中で、用語の解説にリンクする言葉（用語の名前 → 説明文に出てくる言い方）
+const LINKSRC={'萬子・筒子・索子・字牌':'萬子 筒子 索子 字牌','テンパイ':'テンパイ','向聴数（1シャンテン・2シャンテン）':'向聴数 向聴 シャンテン イーシャンテン',
+ '受け入れ・有効牌':'受け入れ 有効牌','面子':'面子 順子','雀頭':'雀頭','トイツ（対子）':'トイツ 対子','暗刻':'暗刻','ターツ':'ターツ','両面':'両面',
+ '嵌張':'嵌張 カンチャン','辺張（ペンチャン）':'辺張 ペンチャン','亜両面':'亜両面','中ぶくれ':'中ぶくれ','4連形':'4連形','両面カンチャン':'両面カンチャン',
+ 'リャンカン':'リャンカン','二度受け':'二度受け','3面張':'3面張','シャンポン待ち':'シャンポン','完全イーシャンテン':'完全イーシャンテン','ヘッドレス':'ヘッドレス',
+ '浮き牌・孤立牌':'浮き牌 孤立牌','良い待ち・悪い待ち':'良い待ち 悪い待ち','ドラ・赤ドラ':'ドラ 赤ドラ','鳴き（ポン・チー）':'鳴き ポン','タンヤオ':'タンヤオ',
+ '三色':'三色','一気通貫':'一気通貫','期待値':'期待値'};
+const LINK={};
+for(const [nm,ws] of Object.entries(LINKSRC)){const i=GLOSS.findIndex(g=>g[0]===nm);if(i<0)throw new Error('用語がない: '+nm);for(const w of ws.split(' '))LINK[w]=i}
+const LINK_RE=new RegExp([...new Set([...Object.keys(RUBY),...Object.keys(LINK)])].sort((a,b)=>b.length-a.length).join('|'),'g');
+// フリガナ＋用語リンク。同じ説明のかたまりの中では、リンクもフリガナも最初の1回だけ
+function rbl(){
+  const usedR=new Set(),usedL=new Set();
+  const rub=m=>{if(!RUBY[m]||usedR.has(m))return m;usedR.add(m);return `<ruby>${m}<rt>${RUBY[m]}</rt></ruby>`};
+  return s=>s.replace(LINK_RE,m=>{
+    const i=LINK[m];
+    if(i!=null&&!usedL.has(i)){usedL.add(i);return `<a class="yg" href="#yougo" data-g="${i}">${RUBY[m]?rub(m):m.replace(RUBY_RE,rub)}</a>`}
+    return rub(m);
+  });
+}
+function renderGloss(one){
+  $('glossList').innerHTML=GLOSS.map((g,i)=>[g,i]).filter(([g,i])=>one==null||i===one).map(([[w,d,ex]])=>`<div class="it"><dt>${rb(w)}</dt><dd>${rb(d)}${ex?`<span class="mini">${parse(ex).map(t=>mini(t)).join('')}</span>`:''}</dd></div>`).join('');
+}
+// 「用語の解説」は別のページに切りかえる（ボタンで切りかえ。アドレスは変えない）
+// one: 説明のリンクから来たときの用語の番号（その用語だけを出す）。もどると、前に見ていた場所にもどる
+let backY=0;
+function showView(g,one){
+  if(g){
+    backY=window.scrollY;renderGloss(one);
+    $('yBack').textContent=one!=null?'← 問題にもどる':'← 何切るドリルにもどる';
+    $('yLead').textContent=one!=null?'説明に出てきた言葉の意味です。':'何切るドリルに出てくる言葉の意味です。';
+  }
+  $('drill').hidden=g;$('yougo').hidden=!g;window.scrollTo(0,g?0:backY);
+}
+document.querySelectorAll('.golink').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showView(a.getAttribute('href')==='#yougo')}));
+function start(data){
+  renderGloss();
+  try{const s=JSON.parse(localStorage.getItem('nanikiru2')||'null');if(s)Object.assign(stats,s.stats||{})}catch(e){}
+  if(data&&data.stats)Object.assign(stats,data.stats);
+  showStats();newQ();
+}
+window.claude?.hot?.snapshot?.(()=>({stats,level}));
+{let st=0;const go=d=>{if(st)return;st=1;start(d||{})};const h=window.claude?.hot;if(h?.ready){try{h.ready(go)}catch(e){}setTimeout(()=>go(h.data??{}),1200)}else go(h?.data??{})} // 合図が来なくても1.2秒で始める
+}
+</script>
+</body>
+</html>
