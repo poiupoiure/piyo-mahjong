@@ -74,6 +74,15 @@ tr.sum td{border-bottom-color:#a8772c!important}
 .theme{background:linear-gradient(90deg,rgba(243,210,122,.12),rgba(243,210,122,.02))!important;border-left-color:#f3d27a!important;border-radius:0 6px 6px 0}
 .mk.miss{background:#f3d27a}
 
+/* ---- スマホ: 見出し・説明・成績を小さくたたんで、問題を最初の画面に入れる（2026-12-08） ---- */
+@media(max-width:640px),(max-height:500px){
+  .band.felt h1,.wrap>h1{font-size:22px!important;margin:0!important;line-height:1.2!important}
+  .band.felt .lead,.wrap>.lead{display:none}
+  .stats{gap:4px 14px!important;margin:4px 0!important}
+  .stat b{font-size:17px!important;line-height:1.1!important}.stat span{font-size:10px!important}
+  .seg{gap:4px!important;margin:4px 0!important}.seg button{min-height:34px!important;padding:0 10px!important;font-size:13px!important}
+}
+
 /* ---- 正解・不正解のカットイン（piyo.js が出す） ---- */
 .pcut{position:fixed;inset:0;z-index:9999;pointer-events:none;display:grid;place-items:center;overflow:hidden}
 .pcut .band2{position:absolute;left:-10%;right:-10%;top:50%;height:150px;margin-top:-75px;transform:skewY(-6deg) scaleX(0);transform-origin:left;

@@ -250,6 +250,9 @@ table.lim{background:linear-gradient(180deg,var(--lq1),var(--lq2));border:1px so
 .chap h2{font-family:'Shippori Mincho B1',serif;color:#ffe08a}
 .op3d{background:radial-gradient(ellipse at 50% 35%,var(--felt),var(--felt2))}
 .op-skip{border-radius:6px;border-color:rgba(243,210,122,.5)}
+/* スマホ横: 見出しを消し、動画の画面を画面の高さに合わせる */
+@media(max-height:500px) and (orientation:landscape){.wrap{padding:4px 8px}.wrap>h1,.wrap>.lead{display:none}
+  .screen:not(.big){aspect-ratio:auto;height:calc(100vh - 8px);height:calc(100dvh - 8px)}}
 </style>
 </head>
 <body>

@@ -211,6 +211,10 @@ body.in #lesson{display:flex}
 .tabs button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(243,210,122,.45);background:transparent;color:#f6e6c6;cursor:pointer;font-size:14px}
 .tabs button[aria-current=true]{background:#f3d27a;color:#2a1406;border-color:#f3d27a;font-weight:700}
 @media(max-width:600px){.tabs button{padding:0 9px;font-size:13px}.tabs{margin-left:0}}
+/* スマホ: 上の帯を1行に（授業の画面を広く）。横向きはさらに細く */
+@media(max-width:640px),(max-height:500px){.top{flex-wrap:nowrap;padding:4px 8px}.top .back{min-height:36px;padding:0 12px;white-space:nowrap}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:auto}.tabs button{min-height:34px;white-space:nowrap;flex:none}}
+@media(max-height:500px){.top{padding:2px 8px}.top .back{min-height:30px}.tabs button{min-height:30px}}
 #frame{flex:1;width:100%;border:0;display:block;background:var(--paper)}
 </style>
 </head>
