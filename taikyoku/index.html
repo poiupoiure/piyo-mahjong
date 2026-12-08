@@ -1447,7 +1447,7 @@ const SEATS=[0,1,2,3].map(s=>{const g=new THREE.Group();g.rotation.y=[0,Math.PI/
   return {s,g,river:[],hidden:[],drawn:null,melds:[],meldKey:'',stick:null,revealed:null,hand:[],char:null}});
 const CHARS=[null,makeCrow(),makeTanuki(),makeCat()];
 const CHAR_POS=[null,[15,-6,40.5],[0,-2,47],[-15,-6,40.5]];
-for(let s=1;s<4;s++){const c=CHARS[s];c.rotation.y=Math.PI+[0,0.6,0,-0.6][s];c.userData.ry=c.rotation.y;c.position.set(...CHAR_POS[s]);c.scale.setScalar(s===2?1.15:0.85);c.userData.base=c.position.clone();SEATS[s].g.add(c);
+for(let s=1;s<4;s++){const c=CHARS[s];c.rotation.y=Math.PI+[0,0.6,0,-0.6][s];c.userData.ry=c.rotation.y;c.position.set(...CHAR_POS[s]);c.scale.setScalar(s===2?1.15:0.85);c.userData.base=c.position.clone();c.visible=false;/* 卓が見づらくなるので3Dのキャラは出さない（名札とカットインの絵は残す） */SEATS[s].g.add(c);
   c.traverse(o=>{if(o.isMesh){o.castShadow=true}})}
 const charLight=new THREE.PointLight('#ffe2b0',300,120,1.6);charLight.position.set(0,40,0);scene.add(charLight);
 
