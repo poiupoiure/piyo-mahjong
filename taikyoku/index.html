@@ -238,7 +238,7 @@ html,body{background:#0d0605}
     <li>自分の番になったら、手牌の牌をタップ（クリック）して切ります。スマホは1回目で牌が持ち上がり、もう一度タップで切れます。</li>
     <li>ポン・チー・ロン・リーチなどができるときは、右下にボタンが出ます。</li>
     <li>手牌の上の数字は、AI先生のおすすめ度（％）です。金色がいちばんのおすすめ。</li>
-    <li>スマホは横向きがおすすめです。卓はドラッグで少し見る角度を変えられます。</li>
+    <li>スマホは横向きがおすすめです。</li>
   </ul>
   <div class="rec" id="rec"></div>
   <p><button class="btn ghost" id="rvLast" hidden>前の対局のAI先生のおすすめを見返す</button></p>
@@ -1226,9 +1226,9 @@ const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.28;
 const camera=new THREE.PerspectiveCamera(38,1,0.5,600);
 const controls=new OrbitControls(camera,canvas);
-controls.target.set(0,0,10);controls.enableDamping=true;controls.enablePan=false;
+controls.target.set(0,0,14);controls.enableDamping=true;controls.enablePan=false;
 controls.minPolarAngle=0.45;controls.maxPolarAngle=1.12;controls.minAzimuthAngle=-0.6;controls.maxAzimuthAngle=0.6;
-controls.minDistance=55;controls.maxDistance=140;
+controls.minDistance=55;controls.maxDistance=140;controls.enabled=false; // 視点は動かさない（うっしーさんの希望）
 scene.add(new THREE.HemisphereLight('#c9d6ff','#2a1a0c',0.2));
 const lamp=new THREE.SpotLight('#ffe6bd',3600,0,0.66,0.8,1.6);
 lamp.position.set(6,72,18);lamp.target.position.set(0,0,2);lamp.castShadow=true;
@@ -1290,7 +1290,7 @@ panelTop.rotation.x=-Math.PI/2;panelTop.position.y=1.41;scene.add(panelTop);
 /* =================================================================
    牌
    ================================================================= */
-const TW=2.6,TH=3.5,TT=2.0,IV=1.3,GR=TT-IV,GAP=0.12,HS=1.3,RZ=11.6;
+const TW=2.6,TH=3.5,TT=2.0,IV=1.3,GR=TT-IV,GAP=0.12,HS=1.6,RZ=11.6;
 const ivoryGeo=new RoundedBoxGeometry(TW,TH,IV,4,0.28),backGeo=new RoundedBoxGeometry(TW,TH,GR+0.05,4,0.28),faceGeo=new THREE.PlaneGeometry(TW*0.96,TH*0.96);
 const ivoryMat=new THREE.MeshPhysicalMaterial({color:'#efe8d8',roughness:0.4,clearcoat:0.6,clearcoatRoughness:0.28});
 const ivoryDim=ivoryMat.clone();ivoryDim.color.set('#8d877b');
@@ -1984,8 +1984,9 @@ $('rvLast').addEventListener('click',()=>{if(SV.last)openReview(SV.last.log,'mis
 /* =================================================================
    画面の大きさ・毎フレームの描画
    ================================================================= */
+const CAM_Y=54,CAM_Z=46; // 見下ろす角度：真上寄りにして河を見やすく
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
-  const far=Math.max(1,1.6/camera.aspect);camera.position.set(0,56*far,60*far);camera.updateProjectionMatrix();controls.update();if(g)placeOverlays()}
+  const far=Math.max(1,1.6/camera.aspect);const wide=camera.aspect>1.8;camera.fov=wide?48:38;if(wide)camera.setViewOffset(w,h*1.05,0,h*0.05,w,h);else camera.clearViewOffset();camera.position.set(0,CAM_Y*far,CAM_Z*far);camera.updateProjectionMatrix();controls.update();if(g)placeOverlays()}
 addEventListener('resize',resize);resize();
 renderer.setAnimationLoop(now=>{
   runTweens(now);animateChars(now);doraPulse(now);
