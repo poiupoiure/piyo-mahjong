@@ -219,7 +219,9 @@ html,body{background:#0d0605}
 .card h3{color:#ffe08a;font-family:'Shippori Mincho B1',serif;font-weight:800}
 .card .win .t{box-shadow:0 0 0 3px #f3d27a,0 0 14px #f3d27a}
 .pay td,.miss{border-color:rgba(168,119,44,.35)}
-@media (max-height:520px){#cutin .w{font-size:50px}}
+@media (max-height:520px){#cutin .w{font-size:50px}
+  /* 待ちの表示は左はしに（真ん中の卓と河をかくさない） */
+  #waits{left:6px;top:40px;bottom:auto;transform:none;max-width:140px;padding:5px 8px;gap:4px 8px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&display=swap">
 </head>
@@ -1276,8 +1278,8 @@ function drawPanel(v){
   const ang=[0,-Math.PI/2,Math.PI,Math.PI/2];
   for(let i=0;i<4;i++){const p=v.players[i];g.save();g.translate(s/2,s/2);g.rotate(ang[i]);const on=i===turn;
     if(on){const lg=g.createLinearGradient(0,320,0,470);lg.addColorStop(0,'#ffd76a00');lg.addColorStop(1,'#ffd76a55');g.fillStyle=lg;g.fillRect(-440,320,880,150)}
-    g.font='400 66px "Zen Antique",serif';g.fillStyle=p.isDealer?'#ffcf5a':(on?'#fff4cf':'#8f866c');g.fillText(p.wind,-190,392);
-    g.font='800 58px "Zen Kaku Gothic New",sans-serif';g.fillStyle=on?'#fff4cf':'#a39878';g.fillText(p.points.toLocaleString(),50,394);
+    g.font='400 84px "Zen Antique",serif';g.fillStyle=p.isDealer?'#ffcf5a':(on?'#fff4cf':'#c9bd98');g.fillText(p.wind,-250,400);
+    g.font='900 100px "Zen Kaku Gothic New",sans-serif';g.fillStyle=on?'#fff4cf':'#e2d6b0';g.fillText(p.points.toLocaleString(),70,404);if(p.riichi){g.font='900 44px "Zen Kaku Gothic New",sans-serif';g.fillStyle='#ff6a6a';g.fillText('リーチ',330,330)}
     if(on){g.shadowColor='#ffd76a';g.shadowBlur=30;g.fillStyle='#ffd76a';g.fillRect(-220,446,440,14)}
     g.restore()}
   panelTex.needsUpdate=true;
@@ -1648,7 +1650,7 @@ const tmpV=new THREE.Vector3();
 function toScreen(v3){tmpV.copy(v3).project(camera);return [(tmpV.x+1)/2*innerWidth,(1-tmpV.y)/2*innerHeight,tmpV.z]}
 function placeOverlays(){
   if(!g)return;
-  for(let s=1;s<4;s++){const p=plates[s];if(!p)continue;const w=SEATS[s].g.localToWorld(ANCH[s].clone());let [x,y]=toScreen(w);
+  for(let s=1;s<4;s++){const p=plates[s];if(!p)continue;p.style.display='none';continue; /* ほかの人の点数は真ん中の卓だけに出す */const w=SEATS[s].g.localToWorld(ANCH[s].clone());let [x,y]=toScreen(w);
     const pw=p.offsetWidth,ph=p.offsetHeight;
     if(s===2){x+=pw/2+46;y-=10}else{y+=0}
     const se=$('sensei'),rl=(!se.hidden&&!se.classList.contains('off'))?se.getBoundingClientRect().left-8:innerWidth-8;
